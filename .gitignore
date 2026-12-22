@@ -1,4 +1,4 @@
-wat si Conditional progress bar — only shows when a numeric target was set; label shows current / target unit (pct%) if unit exists, or just pct% otherwise. Goals with no target (default 100%) hide the bar entirely# Logs
+# Logs
 logs
 *.log
 npm-debug.log*
