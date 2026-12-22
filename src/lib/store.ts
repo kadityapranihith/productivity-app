@@ -45,6 +45,7 @@ import {
   syncNotificationToSupabase,
   markNotificationReadInSupabase,
   markAllNotificationsReadInSupabase,
+  resetUserDataInSupabase,
   fetchUserCloudData
 } from './supabaseSync'
 
@@ -385,7 +386,8 @@ export const useAppStore = create<AppState>()(
       },
 
       resetToFreshAccount: () => {
-        set({
+        const userId = get().user.id
+        set(state => ({
           stats: { ...initialStats },
           tasks: [],
           completions: [],
@@ -394,7 +396,16 @@ export const useAppStore = create<AppState>()(
           userAchievements: [],
           goals: [],
           journalEntries: [],
-        })
+          notifications: [],
+          leaderboard: state.leaderboard.map(entry =>
+            entry.user_id === userId
+              ? { ...entry, points: 0, streak: 0, active_days: 0 }
+              : entry
+          ),
+        }))
+        if (userId) {
+          resetUserDataInSupabase(userId).catch(() => {})
+        }
       },
 
       syncWithCloud: async () => {

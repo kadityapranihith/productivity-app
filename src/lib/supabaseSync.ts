@@ -385,6 +385,61 @@ export async function markAllNotificationsReadInSupabase(userId: string): Promis
 }
 
 // ============================================================
+// RESET USER PROGRESS (CLOUD)
+// Wipes a user's progress & personal items while keeping their
+// account and circle memberships intact.
+// ============================================================
+
+export async function resetUserDataInSupabase(userId: string): Promise<boolean> {
+  try {
+    if (!userId) return false
+
+    const tablesToClear = [
+      'task_completions',
+      'additional_tasks',
+      'point_transactions',
+      'user_achievements',
+      'notifications',
+      'goals',
+      'journal_entries',
+      'tasks',
+    ]
+
+    const results = await Promise.all(
+      tablesToClear.map(table => supabase.from(table).delete().eq('user_id', userId))
+    )
+
+    let allOk = true
+    results.forEach((res, idx) => {
+      if (res.error) {
+        console.warn(`[Sync] resetUserDataInSupabase failed on ${tablesToClear[idx]}:`, res.error.message)
+        allOk = false
+      }
+    })
+
+    const { error: profErr } = await supabase
+      .from('user_profiles')
+      .update({
+        points: 0,
+        streak: 0,
+        active_days: 0,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('user_id', userId)
+
+    if (profErr) {
+      console.warn('[Sync] resetUserDataInSupabase user_profiles reset error:', profErr.message)
+      allOk = false
+    }
+
+    return allOk
+  } catch (err) {
+    console.warn('[Sync] resetUserDataInSupabase exception:', err)
+    return false
+  }
+}
+
+// ============================================================
 // COMPLETE USER CLOUD HYDRATION
 // Fetches all user data across all features from Supabase on login
 // ============================================================

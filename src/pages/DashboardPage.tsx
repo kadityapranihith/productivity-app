@@ -27,13 +27,6 @@ export function DashboardPage() {
   const completions = useAppStore(state => state.completions)
   const heatmapData = useAppStore(state => state.heatmapData)
   const completeTask = useAppStore(state => state.completeTask)
-  const resetToFreshAccount = useAppStore(state => state.resetToFreshAccount)
-
-  React.useEffect(() => {
-    if (user.email !== 'aditya@example.com' && stats.current_streak === 23 && stats.active_days_this_year === 87) {
-      resetToFreshAccount()
-    }
-  }, [user.email, stats.current_streak, stats.active_days_this_year, resetToFreshAccount])
 
   const today = format(new Date(), 'EEEE, MMMM d')
   const todayStr = todayString()

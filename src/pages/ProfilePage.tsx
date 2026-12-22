@@ -182,7 +182,7 @@ export function ProfilePage() {
             variant="outline"
             size="sm"
             onClick={() => {
-              if (window.confirm('Are you sure you want to start a fresh slate? All tasks and points will reset to 0.')) {
+              if (window.confirm('Reset all your progress? This permanently deletes your tasks, goals, journal entries, badges, notifications, and points in the cloud. Your account and circles will remain.')) {
                 resetToFreshAccount()
               }
             }}
