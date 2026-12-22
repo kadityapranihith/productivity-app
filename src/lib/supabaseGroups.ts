@@ -321,6 +321,21 @@ export async function removeMemberFromSupabase(groupId: string, userId: string):
       console.warn('[Supabase] removeMemberFromSupabase error:', error.message)
       return false
     }
+
+    // Keep member_count on group accurate for Discover cards
+    try {
+      const { count } = await supabase
+        .from('group_members')
+        .select('*', { count: 'exact', head: true })
+        .eq('group_id', groupId)
+      if (typeof count === 'number') {
+        await supabase
+          .from('groups')
+          .update({ member_count: Math.max(0, count) })
+          .eq('id', groupId)
+      }
+    } catch {}
+
     return true
   } catch (err) {
     console.warn('[Supabase] removeMemberFromSupabase exception:', err)

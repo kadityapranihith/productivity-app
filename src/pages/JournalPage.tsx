@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { format, parseISO, isToday } from 'date-fns'
 import { Plus, Edit3, Trash2, Search, ChevronLeft, ChevronRight, Save, ShieldAlert } from 'lucide-react'
@@ -256,6 +256,13 @@ function JournalCard({
 }) {
   const [content, setContent] = useState(entry.content)
   const [title, setTitle] = useState(entry.title ?? '')
+
+  useEffect(() => {
+    if (isEditing) {
+      setContent(entry.content)
+      setTitle(entry.title ?? '')
+    }
+  }, [isEditing, entry.content, entry.title])
 
   if (isEditing) {
     return (

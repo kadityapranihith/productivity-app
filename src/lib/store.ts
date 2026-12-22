@@ -1044,7 +1044,9 @@ export const useAppStore = create<AppState>()(
       createGroup: (name, description, visibility, minPoints = 0) => {
         const user = get().user
         const stats = get().stats
-        const cleanCode = name.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'CIR' + Math.floor(1000 + Math.random() * 9000)
+        const prefix = name.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4) || 'CIR'
+        const suffix = Math.random().toString(36).substring(2, 6).toUpperCase().padEnd(4, 'X')
+        const cleanCode = `${prefix}${suffix}`
         const newGroupId = generateUuid()
         const userCanonicalId = user.id || emailToUuid(user.email)
         const userEmail = (user.email || '').toLowerCase().trim()
@@ -1194,17 +1196,31 @@ export const useAppStore = create<AppState>()(
       },
 
       deleteGroup: (groupId) => {
-        set(state => {
-          const remaining = state.groups.filter(g => g.id !== groupId)
-          const newActiveId = state.activeGroupId === groupId
-            ? (remaining[0]?.id ?? '')
-            : state.activeGroupId
-          return {
-            groups: remaining,
-            activeGroupId: newActiveId,
-            leaderboard: remaining.length === 0 ? [] : state.leaderboard,
-            announcements: state.announcements.filter(a => a.group_id !== groupId),
-          }
+        const state = get()
+        const user = state.user
+        const group = state.groups.find(g => g.id === groupId)
+        if (!group) return
+
+        const userCanonicalId = user.id || emailToUuid(user.email)
+        const isAdmin =
+          group.created_by === userCanonicalId ||
+          group.created_by === user.id ||
+          (group.creator_email && user.email && group.creator_email.toLowerCase() === user.email.toLowerCase())
+
+        if (!isAdmin) {
+          console.warn('[Store] Only the circle admin can delete this circle.')
+          return
+        }
+
+        const remaining = state.groups.filter(g => g.id !== groupId)
+        const newActiveId = state.activeGroupId === groupId
+          ? (remaining[0]?.id ?? '')
+          : state.activeGroupId
+        set({
+          groups: remaining,
+          activeGroupId: newActiveId,
+          leaderboard: remaining.length === 0 ? [] : state.leaderboard,
+          announcements: state.announcements.filter(a => a.group_id !== groupId),
         })
 
         // Delete from Supabase
@@ -1238,20 +1254,37 @@ export const useAppStore = create<AppState>()(
           groups: remainingGroups,
           activeGroupId: nextActiveId,
           leaderboard: remainingGroups.length === 0 ? [] : otherMembers,
+          announcements: state.announcements.filter(a => a.group_id !== groupId),
         })
 
         removeMemberFromSupabase(groupId, userCanonicalId).catch(() => {})
       },
 
       kickMember: (groupId, userId) => {
-        set(state => ({
+        const state = get()
+        const user = state.user
+        const group = state.groups.find(g => g.id === groupId)
+        if (!group) return
+
+        const userCanonicalId = user.id || emailToUuid(user.email)
+        const isAdmin =
+          group.created_by === userCanonicalId ||
+          group.created_by === user.id ||
+          (group.creator_email && user.email && group.creator_email.toLowerCase() === user.email.toLowerCase())
+
+        if (!isAdmin || userId === userCanonicalId || userId === user.id) {
+          console.warn('[Store] Only the circle admin can remove other members.')
+          return
+        }
+
+        set({
           groups: state.groups.map(g =>
             g.id === groupId
               ? { ...g, member_count: Math.max(1, g.member_count - 1) }
               : g
           ),
           leaderboard: state.leaderboard.filter(e => e.user_id !== userId),
-        }))
+        })
         removeMemberFromSupabase(groupId, userId).catch(() => {})
       },
 

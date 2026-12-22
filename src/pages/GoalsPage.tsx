@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { format } from 'date-fns'
+import { format, parseISO } from 'date-fns'
 import { Plus, Target, Calendar, Trash2, Minus, Edit3, CheckCircle2 } from 'lucide-react'
 import { Card, Button, Badge, ProgressBar, SectionHeader, Input, Select, Textarea, EmptyState } from '@/components/ui'
 import { useAppStore } from '@/lib/store'
@@ -327,7 +327,7 @@ function GoalCard({
         {goal.deadline && (
           <div className="flex items-center gap-1 text-[#5A6B5D] text-xs">
             <Calendar className="w-3 h-3" />
-            <span>{format(new Date(goal.deadline), 'MMM d, yyyy')}</span>
+            <span>{format(parseISO(goal.deadline), 'MMM d, yyyy')}</span>
           </div>
         )}
       </div>

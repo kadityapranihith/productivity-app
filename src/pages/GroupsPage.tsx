@@ -92,7 +92,7 @@ export function GroupsPage() {
     try {
       // 1. Fetch user's circles with accurate real-time member counts
       const userGroups = await fetchUserGroupsFromSupabase(userCanonicalId)
-      if (userGroups.length > 0) {
+      if (navigator.onLine !== false) {
         setGroups(userGroups)
       }
 
@@ -596,6 +596,7 @@ export function GroupsPage() {
                               e.stopPropagation()
                               if (window.confirm(`Remove ${member.display_name} from ${activeGroup.name}?`)) {
                                 kickMember(activeGroup.id, member.user_id)
+                                setRemoteMembers(prev => prev.filter(m => m.user_id !== member.user_id))
                               }
                             }}
                             className="p-2 hover:bg-[rgba(248,113,113,0.12)] rounded-lg text-[#5A6B5D] hover:text-[#F87171] transition-all"
