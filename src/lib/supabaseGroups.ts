@@ -59,6 +59,7 @@ export async function syncGroupToSupabase(group: Group): Promise<boolean> {
       description: group.description || null,
       visibility: group.visibility,
       invite_code: group.invite_code || null,
+      min_points: Math.max(0, Math.floor(group.min_points ?? 0)),
       created_by: group.created_by,
       created_at: group.created_at,
     }
@@ -69,7 +70,13 @@ export async function syncGroupToSupabase(group: Group): Promise<boolean> {
       payload.member_count = group.member_count
     }
 
-    const { error } = await supabase.from('groups').upsert(payload, { onConflict: 'id' })
+    let { error } = await supabase.from('groups').upsert(payload, { onConflict: 'id' })
+    if (error && /min_points/i.test(error.message)) {
+      console.warn('[Supabase] groups.min_points column missing, retrying without min_points:', error.message)
+      const { min_points: _omit, ...fallbackPayload } = payload
+      const retry = await supabase.from('groups').upsert(fallbackPayload, { onConflict: 'id' })
+      error = retry.error
+    }
     if (error) {
       console.warn('[Supabase] syncGroupToSupabase error:', error.message)
       return false
@@ -111,6 +118,7 @@ export async function fetchPublicGroupsFromSupabase(): Promise<Group[]> {
       avatar_url: row.avatar_url || undefined,
       visibility: row.visibility || 'public',
       invite_code: row.invite_code || undefined,
+      min_points: Math.max(0, Number(row.min_points ?? 0)),
       created_by: row.created_by,
       creator_email: row.creator_email || undefined,
       member_count: row.member_count ?? 1,
@@ -153,6 +161,7 @@ export async function findSupabaseGroupByCode(code: string): Promise<Group | nul
       avatar_url: data.avatar_url || undefined,
       visibility: data.visibility || 'public',
       invite_code: data.invite_code || undefined,
+      min_points: Math.max(0, Number(data.min_points ?? 0)),
       created_by: data.created_by,
       creator_email: data.creator_email || undefined,
       member_count: memberCount,
@@ -220,6 +229,7 @@ export async function fetchUserGroupsFromSupabase(userId: string): Promise<Group
         avatar_url: g.avatar_url || undefined,
         visibility: g.visibility || 'public',
         invite_code: g.invite_code || undefined,
+        min_points: Math.max(0, Number(g.min_points ?? 0)),
         created_by: g.created_by,
         creator_email: g.creator_email || undefined,
         member_count: realCount,

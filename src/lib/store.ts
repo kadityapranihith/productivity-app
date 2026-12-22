@@ -193,7 +193,7 @@ interface AppState {
   markAllNotificationsRead: () => void
 
   // Groups
-  createGroup: (name: string, description: string, visibility: Group['visibility']) => void
+  createGroup: (name: string, description: string, visibility: Group['visibility'], minPoints?: number) => void
   joinGroupWithCode: (code: string) => boolean
   joinGroup: (group: Group) => void
   addAnnouncement: (content: string, type?: Announcement['type']) => void
@@ -1024,13 +1024,14 @@ export const useAppStore = create<AppState>()(
         }
       },
 
-      createGroup: (name, description, visibility) => {
+      createGroup: (name, description, visibility, minPoints = 0) => {
         const user = get().user
         const stats = get().stats
         const cleanCode = name.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'CIR' + Math.floor(1000 + Math.random() * 9000)
         const newGroupId = generateUuid()
         const userCanonicalId = user.id || emailToUuid(user.email)
         const userEmail = (user.email || '').toLowerCase().trim()
+        const normalizedMinPoints = Number.isFinite(minPoints) ? Math.max(0, Math.floor(minPoints)) : 0
 
         const newGroup: Group = {
           id: newGroupId,
@@ -1038,6 +1039,7 @@ export const useAppStore = create<AppState>()(
           description,
           visibility,
           invite_code: cleanCode,
+          min_points: normalizedMinPoints,
           created_by: userCanonicalId,
           creator_email: userEmail,
           member_count: 1,
@@ -1159,6 +1161,8 @@ export const useAppStore = create<AppState>()(
         // Try lookup in Supabase in background
         findSupabaseGroupByCode(clean).then(supaGroup => {
           if (supaGroup) {
+            const requiredPts = Math.max(0, supaGroup.min_points ?? 0)
+            if (requiredPts > 0 && get().stats.total_points < requiredPts) return
             get().joinGroup(supaGroup)
           }
         }).catch(() => {})

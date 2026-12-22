@@ -184,6 +184,7 @@ export interface Group {
   avatar_url?: string;
   visibility: GroupVisibility;
   invite_code?: string;
+  min_points?: number;
   created_by: string;
   creator_email?: string;
   member_count: number;

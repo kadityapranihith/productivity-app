@@ -39,6 +39,8 @@ export function GroupsPage() {
   const [newGroupName, setNewGroupName] = useState('')
   const [newGroupDesc, setNewGroupDesc] = useState('')
   const [newGroupVisibility, setNewGroupVisibility] = useState<Group['visibility']>('private')
+  const [newGroupMinPoints, setNewGroupMinPoints] = useState('')
+  const [discoverError, setDiscoverError] = useState<string | null>(null)
 
   // Store bindings
   const user = useAppStore(state => state.user)
@@ -258,6 +260,14 @@ export function GroupsPage() {
     // Lookup in Supabase directly
     const supaGroup = await findSupabaseGroupByCode(clean)
     if (supaGroup) {
+      const requiredPts = Math.max(0, supaGroup.min_points ?? 0)
+      if (requiredPts > 0 && stats.total_points < requiredPts) {
+        setJoinMessage(
+          `You need at least ${requiredPts.toLocaleString()} pts to join "${supaGroup.name}". You currently have ${stats.total_points.toLocaleString()} pts.`
+        )
+        setTimeout(() => setJoinMessage(null), 5000)
+        return
+      }
       joinGroup(supaGroup)
       setJoinMessage('Joined circle successfully')
       setInviteCodeInput('')
@@ -265,15 +275,18 @@ export function GroupsPage() {
     } else {
       setJoinMessage('Invalid invite code. Please check with the circle admin.')
     }
-    setTimeout(() => setJoinMessage(null), 3500)
+    setTimeout(() => setJoinMessage(null), 4000)
   }
 
   const handleCreateGroup = (e: React.FormEvent) => {
     e.preventDefault()
     if (!newGroupName.trim()) return
-    createGroup(newGroupName.trim(), newGroupDesc.trim(), newGroupVisibility)
+    const parsedMin = newGroupMinPoints.trim() ? Number(newGroupMinPoints) : 0
+    const minPoints = Number.isFinite(parsedMin) ? Math.max(0, Math.floor(parsedMin)) : 0
+    createGroup(newGroupName.trim(), newGroupDesc.trim(), newGroupVisibility, minPoints)
     setNewGroupName('')
     setNewGroupDesc('')
+    setNewGroupMinPoints('')
     setShowCreateModal(false)
     setActiveTab('members')
     // Refresh public circles list
@@ -452,6 +465,11 @@ export function GroupsPage() {
                     )}
                     <span className="text-xs text-[#5A6B5D]">·</span>
                     <span className="text-xs text-[#5A6B5D]">{effectiveLeaderboard.length} members</span>
+                    {(activeGroup.min_points ?? 0) > 0 && (
+                      <Badge variant="accent" className="text-[10px]">
+                        Min {(activeGroup.min_points ?? 0).toLocaleString()} pts
+                      </Badge>
+                    )}
                   </div>
                   <GroupDescriptionToggle key={activeGroup.id} description={activeGroup.description} />
                 </div>
@@ -779,6 +797,12 @@ export function GroupsPage() {
             />
           </div>
 
+          {discoverError && (
+            <p className="text-xs text-[#F87171] bg-[rgba(248,113,113,0.1)] px-3 py-2 rounded-lg border border-[rgba(248,113,113,0.2)]">
+              {discoverError}
+            </p>
+          )}
+
           <div className="space-y-3">
             {discoverableCircles.length === 0 ? (
               <div className="py-12 text-center p-6 bg-[#181B19] border border-[#262C28] rounded-2xl">
@@ -826,6 +850,11 @@ export function GroupsPage() {
                                 Code: {g.invite_code}
                               </span>
                             )}
+                            {(g.min_points ?? 0) > 0 && (
+                              <span className="text-[11px] text-[#C5F36B] font-medium">
+                                Min {(g.min_points ?? 0).toLocaleString()} pts
+                              </span>
+                            )}
                           </div>
                           <GroupDescriptionToggle description={g.description} />
                         </div>
@@ -848,6 +877,15 @@ export function GroupsPage() {
                             variant="primary"
                             size="sm"
                             onClick={() => {
+                              const requiredPts = Math.max(0, g.min_points ?? 0)
+                              if (requiredPts > 0 && stats.total_points < requiredPts) {
+                                setDiscoverError(
+                                  `You need at least ${requiredPts.toLocaleString()} pts to join "${g.name}". You currently have ${stats.total_points.toLocaleString()} pts.`
+                                )
+                                setTimeout(() => setDiscoverError(null), 5000)
+                                return
+                              }
+                              setDiscoverError(null)
                               joinGroup(g)
                               setActiveTab('members')
                             }}
@@ -891,6 +929,15 @@ export function GroupsPage() {
                 placeholder="Circle mission..."
                 value={newGroupDesc}
                 onChange={e => setNewGroupDesc(e.target.value)}
+              />
+              <Input
+                label="Min Points to Join (optional)"
+                type="number"
+                min={0}
+                step={1}
+                placeholder="0 (no requirement)"
+                value={newGroupMinPoints}
+                onChange={e => setNewGroupMinPoints(e.target.value)}
               />
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-[#8B9A8E]">Privacy</label>
@@ -939,7 +986,15 @@ export function GroupsPage() {
                 <Button type="submit" size="md" className="flex-1">
                   Create Circle
                 </Button>
-                <Button type="button" variant="ghost" size="md" onClick={() => setShowCreateModal(false)}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="md"
+                  onClick={() => {
+                    setNewGroupMinPoints('')
+                    setShowCreateModal(false)
+                  }}
+                >
                   Cancel
                 </Button>
               </div>
@@ -1006,6 +1061,11 @@ function GroupCard({
             {group.invite_code && (
               <span className="text-[11px] font-mono bg-[#181B19] px-2 py-0.5 rounded border border-[#262C28]">
                 Code: {group.invite_code}
+              </span>
+            )}
+            {(group.min_points ?? 0) > 0 && (
+              <span className="text-[11px] text-[#C5F36B] font-medium">
+                Min {(group.min_points ?? 0).toLocaleString()} pts
               </span>
             )}
           </div>
