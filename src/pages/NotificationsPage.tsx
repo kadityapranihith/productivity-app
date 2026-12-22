@@ -32,9 +32,6 @@ export function NotificationsPage() {
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-[#F5F5F0]">Notifications</h1>
-            <p className="text-sm text-[#8B9A8E] mt-1">
-              Important circle milestones, achievements, and reminders.
-            </p>
           </div>
           {unread.length > 0 && (
             <Button
@@ -88,7 +85,7 @@ export function NotificationsPage() {
         {notifications.length === 0 && (
           <div className="p-12 text-center text-[#5A6B5D] bg-[#1E2220] border border-[#262C28] rounded-xl">
             <Bell className="w-8 h-8 mx-auto mb-2 opacity-50" />
-            <p className="text-sm">You're all caught up! No notifications.</p>
+            <p className="text-sm">No notifications.</p>
           </div>
         )}
       </div>

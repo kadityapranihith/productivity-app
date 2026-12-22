@@ -163,7 +163,7 @@ export function BadgeDetailModal() {
             className="w-full"
             onClick={() => setInspectingBadge(null)}
           >
-            {isEarned ? 'Celebrated' : 'Keep Working'}
+            {isEarned ? 'Close' : 'Keep Working'}
           </Button>
         </motion.div>
       </div>

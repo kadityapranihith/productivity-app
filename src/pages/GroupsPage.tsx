@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import {
   Users, Plus, Search, Globe, Lock, Key,
   Crown, ChevronRight, Trophy, Sparkles, Check, Copy,
-  LogOut, Trash2, UserMinus, RefreshCw
+  LogOut, Trash2, UserMinus, RefreshCw, Info
 } from 'lucide-react'
 import { Card, Button, Badge, Avatar, Input, EmptyState } from '@/components/ui'
 import { useAppStore } from '@/lib/store'
@@ -312,9 +312,6 @@ export function GroupsPage() {
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-[#F5F5F0]">Circles</h1>
-            <p className="text-sm text-[#5A6B5D] mt-1">
-              Accountability with trusted peers. Task names and journals stay strictly private.
-            </p>
           </div>
           <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
             <Button
@@ -456,7 +453,7 @@ export function GroupsPage() {
                     <span className="text-xs text-[#5A6B5D]">·</span>
                     <span className="text-xs text-[#5A6B5D]">{effectiveLeaderboard.length} members</span>
                   </div>
-                  <p className="text-xs text-[#8B9A8E] line-clamp-1">{activeGroup.description || 'Accountability circle'}</p>
+                  <GroupDescriptionToggle key={activeGroup.id} description={activeGroup.description} />
                 </div>
 
                 {/* Invite Code with Copy */}
@@ -607,7 +604,7 @@ export function GroupsPage() {
                   </div>
                   <h3 className="text-sm font-bold text-[#F5F5F0]">Invite Members to {activeGroup.name}</h3>
                   <p className="text-xs text-[#8B9A8E] mt-1 max-w-md mx-auto">
-                    You are the first member. Share your invite code with friends to start comparing daily consistency!
+                    Share the invite code with friends to join this circle.
                   </p>
                 </div>
               )}
@@ -617,7 +614,7 @@ export function GroupsPage() {
                 <h3 className="text-xs font-bold text-[#5A6B5D] uppercase tracking-wider">Circle Settings</h3>
 
                 {isUserAdmin ? (
-                  <div className="p-4 bg-[#181B19] border border-[#262C28] rounded-xl space-y-4">
+                  <div className="p-4 bg-[#181B19] border border-[#262C28] rounded-xl space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <h4 className="text-sm font-semibold text-[#F87171] flex items-center gap-2">
@@ -625,7 +622,7 @@ export function GroupsPage() {
                           Delete Circle
                         </h4>
                         <p className="text-xs text-[#8B9A8E] mt-0.5">
-                          As the creator and admin, you have the option to permanently delete this circle for all members.
+                          Permanently closes this circle for all members.
                         </p>
                       </div>
                       <Button
@@ -643,21 +640,13 @@ export function GroupsPage() {
                         Delete Circle
                       </Button>
                     </div>
-
-                    {effectiveLeaderboard.filter(m => m.user_id !== user.id).length > 0 && (
-                      <div className="p-3 bg-[#1E2220] rounded-lg border border-[#262C28] text-xs text-[#8B9A8E]">
-                        <p>
-                          * As the Circle admin, you cannot leave while other members are in the circle. You can delete the circle if you wish to close it.
-                        </p>
-                      </div>
-                    )}
                   </div>
                 ) : (
                   <div className="p-4 bg-[#181B19] border border-[#262C28] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                     <div>
                       <h4 className="text-sm font-semibold text-[#F5F5F0]">Leave Circle</h4>
                       <p className="text-xs text-[#8B9A8E] mt-0.5">
-                        You will leave this circle and no longer appear on its leaderboard.
+                        Remove yourself from this circle.
                       </p>
                     </div>
                     <Button
@@ -700,9 +689,6 @@ export function GroupsPage() {
                     <Trophy className="w-4 h-4 text-[#C5F36B]" />
                     {activeGroup.name} Leaderboard
                   </h2>
-                  <p className="text-xs text-[#5A6B5D] mt-0.5">
-                    Click a member to view their profile.
-                  </p>
                 </div>
 
                 {/* Time period filter */}
@@ -751,7 +737,7 @@ export function GroupsPage() {
 
           {allAnnouncements.length === 0 ? (
             <div className="py-8 text-center p-6 bg-[#181B19] border border-[#262C28] rounded-xl">
-              <p className="text-xs text-[#5A6B5D]">No circle activity yet. Member achievements and milestones will appear here automatically!</p>
+              <p className="text-xs text-[#5A6B5D]">No circle activity yet.</p>
             </div>
           ) : (
             allAnnouncements.map(ann => (
@@ -830,8 +816,7 @@ export function GroupsPage() {
                               <Badge variant="accent" className="text-[10px]">Joined</Badge>
                             )}
                           </div>
-                          <p className="text-xs text-[#8B9A8E] line-clamp-2 mb-2">{g.description}</p>
-                          <div className="flex items-center gap-3 text-xs text-[#5A6B5D]">
+                          <div className="flex items-center gap-3 text-xs text-[#5A6B5D] mt-1">
                             <span className="flex items-center gap-1">
                               <Users className="w-3.5 h-3.5" />
                               {g.member_count} members
@@ -842,6 +827,7 @@ export function GroupsPage() {
                               </span>
                             )}
                           </div>
+                          <GroupDescriptionToggle description={g.description} />
                         </div>
                       </div>
 
@@ -877,14 +863,6 @@ export function GroupsPage() {
                 )
               })
             )}
-          </div>
-
-          <div className="mt-8 p-6 bg-[#181B19] border border-[#262C28] rounded-2xl text-center">
-            <Users className="w-8 h-8 text-[#C5F36B] mx-auto mb-2 opacity-80" />
-            <h3 className="text-sm font-bold text-[#F5F5F0]">Keep circles small & focused</h3>
-            <p className="text-xs text-[#8B9A8E] mt-1 max-w-md mx-auto leading-relaxed">
-              Accountability works best with trusted peers who show up every day.
-            </p>
           </div>
         </div>
       )}
@@ -1016,8 +994,7 @@ function GroupCard({
             ) : null}
             {isActive && <Badge variant="accent">Active Circle</Badge>}
           </div>
-          <p className="text-xs text-[#8B9A8E] mb-2 line-clamp-2">{group.description}</p>
-          <div className="flex items-center gap-4 text-xs text-[#5A6B5D]">
+          <div className="flex items-center gap-4 text-xs text-[#5A6B5D] mt-1.5 flex-wrap">
             <div className="flex items-center gap-1.5">
               <Users className="w-3.5 h-3.5" />
               <span>{group.member_count} members</span>
@@ -1032,10 +1009,37 @@ function GroupCard({
               </span>
             )}
           </div>
+          <GroupDescriptionToggle description={group.description} />
         </div>
-        <ChevronRight className={cn('w-4 h-4 text-[#5A6B5D]', isActive && 'text-[#C5F36B]')} />
+        <ChevronRight className={cn('w-4 h-4 text-[#5A6B5D] shrink-0', isActive && 'text-[#C5F36B]')} />
       </div>
     </Card>
+  )
+}
+
+function GroupDescriptionToggle({ description }: { description?: string }) {
+  const [open, setOpen] = useState(false)
+  if (!description?.trim()) return null
+
+  return (
+    <div className="mt-1.5">
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation()
+          setOpen(o => !o)
+        }}
+        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5A6B5D] hover:text-[#C5F36B] transition-colors"
+      >
+        <Info className="w-3 h-3" />
+        <span>{open ? 'Hide details' : 'About'}</span>
+      </button>
+      {open && (
+        <p className="text-xs text-[#8B9A8E] mt-1.5 leading-relaxed whitespace-pre-line">
+          {description}
+        </p>
+      )}
+    </div>
   )
 }
 

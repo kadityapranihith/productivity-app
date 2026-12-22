@@ -199,9 +199,6 @@ export function FriendProfileModal() {
                 )}
                 {isSelf && <Badge variant="accent">You</Badge>}
               </div>
-              <p className="text-xs text-[#5A6B5D] mt-0.5">
-                {isFriendAdmin ? 'Administrator of this circle' : 'Member in this circle'}
-              </p>
               {profile.bio && (
                 <p className="text-sm text-[#8B9A8E] mt-2.5 leading-relaxed">{profile.bio}</p>
               )}
@@ -273,7 +270,6 @@ export function FriendProfileModal() {
             <div className="p-4 bg-[#1E2220] border border-[#262C28] rounded-xl mb-6">
               <SectionHeader
                 title="Achievements"
-                subtitle="Milestones unlocked through showing up"
                 className="mb-3"
               />
               {!isSelf && isLoadingRemote ? (

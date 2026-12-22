@@ -109,7 +109,7 @@ export function MyDayPage() {
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold text-[#F5F5F0]">Daily Target</span>
             {progress >= 100 ? (
-              <Badge variant="success">Done ✓</Badge>
+              <Badge variant="success">Done</Badge>
             ) : bareCount > 0 ? (
               <Badge variant="warning">Anchored</Badge>
             ) : (
@@ -237,14 +237,6 @@ export function MyDayPage() {
         </AnimatePresence>
       </div>
 
-      {/* Streak protection note */}
-      <div className="p-4 bg-[#1E2220] border border-[#262C28] rounded-xl flex items-center gap-3">
-        <Flame className="w-4 h-4 text-[#F59E0B] shrink-0" />
-        <p className="text-xs text-[#5A6B5D]">
-          Bare-minimum or full target on any scheduled day counts for your streak. Rest days never break it.
-        </p>
-      </div>
-
       <CreateTaskModal
         isOpen={showAddTaskModal || !!editingTask}
         taskToEdit={editingTask}
@@ -293,7 +285,7 @@ function TaskCardItem({
             )}
           </div>
           <div className="flex items-center gap-1 shrink-0">
-            {isNormal && <Badge variant="success">Done ✓</Badge>}
+            {isNormal && <Badge variant="success">Done</Badge>}
             {isBare && <Badge variant="warning">Bare-min</Badge>}
             <button
               onClick={onEdit}

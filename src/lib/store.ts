@@ -681,7 +681,7 @@ export const useAppStore = create<AppState>()(
               id: generateUuid(),
               group_id: g.id,
               user_id: userCanonicalId,
-              content: `🎉 ${displayName} unlocked the "${name}" badge ${icon}!`,
+              content: `${displayName} unlocked the "${name}" badge ${icon}`,
               type: 'achievement',
               created_at: new Date().toISOString(),
               user: {
@@ -698,8 +698,8 @@ export const useAppStore = create<AppState>()(
             id: generateUuid(),
             user_id: userCanonicalId,
             type: 'achievement_unlocked',
-            title: `Badge Unlocked: ${name} ${icon}`,
-            body: `Congratulations! You unlocked the ${name} badge for verified showing up.`,
+            title: `${name} ${icon}`,
+            body: `You unlocked the ${name} badge.`,
             read: false,
             created_at: new Date().toISOString(),
           }

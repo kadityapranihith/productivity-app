@@ -60,9 +60,6 @@ export function ConsistencyPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-[#F5F5F0]">Consistency & Badges</h1>
-            <p className="text-xs text-[#8B9A8E] mt-1">
-              Track your daily showing up, streaks, heatmap, and verified accountability badges all in one place.
-            </p>
           </div>
           <div className="flex items-center gap-2 self-start sm:self-auto">
             <Badge variant="accent" className="px-3 py-1 text-xs">
@@ -109,7 +106,7 @@ export function ConsistencyPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
           <SectionHeader
             title={`${year} Showing-Up Heatmap`}
-            subtitle="Verified daily records across all scheduled habits and tasks."
+            className="mb-0"
           />
 
           {/* Three States Legend */}
@@ -136,7 +133,7 @@ export function ConsistencyPage() {
       <Card className="p-5 md:p-6 bg-[#1E2220] border-[#262C28]">
         <SectionHeader
           title="All-Time Milestone Badges"
-          subtitle="Cumulative days worked from account start (does not require consecutive days)."
+          subtitle="Cumulative days worked."
           className="mb-5"
         />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -169,7 +166,7 @@ export function ConsistencyPage() {
       <Card className="p-5 md:p-6 bg-[#1E2220] border-[#262C28]">
         <SectionHeader
           title={`${year} Active-Day Milestones`}
-          subtitle={`Milestones for showing up 50, 100, 200, and 300 days in ${year}. Both normal target and bare-minimum qualify.`}
+          subtitle={`50, 100, 200, and 300 active days in ${year}.`}
           className="mb-5"
         />
 
@@ -191,10 +188,9 @@ export function ConsistencyPage() {
             <span>
               {nextMilestone > activeDaysThisYear
                 ? `${nextMilestone - activeDaysThisYear} more days to ${nextMilestone}-day milestone`
-                : `All 300-day milestones completed for ${year}! 🎉`
+                : `All 300-day milestones completed for ${year}`
               }
             </span>
-            <span className="text-[#C5F36B]">Tap any milestone to inspect</span>
           </div>
         </div>
 
@@ -229,7 +225,6 @@ export function ConsistencyPage() {
       <Card className="p-5 md:p-6 bg-[#1E2220] border-[#262C28]">
         <SectionHeader
           title={`Monthly Consistency Badges (${year})`}
-          subtitle={`Track your daily consistency for each month in ${year}. Awarded for maintaining consistency streaks across all days.`}
           className="mb-5"
         />
 
@@ -282,7 +277,7 @@ export function ConsistencyPage() {
 
                     {earned ? (
                       <Badge variant="accent" className="mt-1 text-[9px] w-full justify-center py-0.5">
-                        Earned ✓
+                        Earned
                       </Badge>
                     ) : isCurrentOrPast ? (
                       <div className="w-full h-1 bg-[#252A27] rounded-full mt-2 overflow-hidden">
@@ -307,7 +302,7 @@ export function ConsistencyPage() {
         <Card className="p-5 md:p-6 bg-[#1E2220] border-[#262C28]">
           <SectionHeader
             title={`${year} Complete Year GOAT Badge`}
-            subtitle="The pinnacle of accountability — awarded for maintaining full consistency standards on every scheduled commitment throughout the entire year."
+            subtitle={`Consistent every day throughout ${year}.`}
             className="mb-5"
           />
           <button
@@ -355,7 +350,7 @@ function AchievementCard({
         </p>
         {earned ? (
           <>
-            <Badge variant="accent" className="mt-1.5 text-[9px]">Unlocked ✓</Badge>
+            <Badge variant="accent" className="mt-1.5 text-[9px]">Unlocked</Badge>
             {earnedAt && (
               <p className="text-[9px] text-[#5A6B5D] mt-1">
                 {format(new Date(earnedAt), 'MMM d, yyyy')}
@@ -410,7 +405,7 @@ function FullYearBadge({
         <div className="flex items-center justify-center sm:justify-start gap-3 mt-3">
           {earned ? (
             <>
-              <Badge variant="accent">GOAT Status Unlocked ✓</Badge>
+              <Badge variant="accent">GOAT Unlocked</Badge>
               {earnedAt && (
                 <span className="text-xs text-[#5A6B5D]">
                   Awarded on {format(new Date(earnedAt), 'MMMM d, yyyy')}

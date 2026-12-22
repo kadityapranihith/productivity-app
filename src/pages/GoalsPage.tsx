@@ -41,7 +41,6 @@ export function GoalsPage() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-[#F5F5F0]">Goals</h1>
-            <p className="text-sm text-[#5A6B5D] mt-1">Weekly, monthly, yearly & lifetime targets.</p>
           </div>
           <Button onClick={() => setShowCreate(true)} size="sm" className="gap-1.5 shrink-0">
             <Plus className="w-3.5 h-3.5" />
@@ -240,7 +239,7 @@ function GoalCard({
             <div className="flex items-center gap-1.5 mt-0.5">
               <Badge variant="muted" className="capitalize text-[10px]">{goal.period}</Badge>
               <Badge variant="muted" className="capitalize text-[10px]">{goal.category}</Badge>
-              {isDone && <Badge variant="success" className="text-[9px]">Done ✓</Badge>}
+              {isDone && <Badge variant="success" className="text-[9px]">Done</Badge>}
               {goal.is_shared && !isDone && <Badge variant="accent" className="text-[9px]">Shared</Badge>}
             </div>
           </div>

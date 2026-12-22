@@ -55,7 +55,7 @@ export function ProfilePage() {
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
 
-    setExportNotice('Data backup exported successfully!')
+    setExportNotice('Data backup exported.')
     setTimeout(() => setExportNotice(null), 4000)
   }
 
@@ -135,7 +135,7 @@ export function ProfilePage() {
           />
         </div>
         {earnedAchs.length === 0 ? (
-          <p className="text-sm text-[#5A6B5D] text-center py-6">No badges earned yet. Keep showing up!</p>
+          <p className="text-sm text-[#5A6B5D] text-center py-6">No badges earned yet.</p>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {earnedAchs.map(ua => ua.achievement && (
@@ -157,7 +157,6 @@ export function ProfilePage() {
       <Card className="p-5 bg-[#1E2220] border-[#262C28]">
         <SectionHeader
           title="Data & Account"
-          subtitle="Manage your personal data backup and account actions"
           className="mb-4"
         />
 
