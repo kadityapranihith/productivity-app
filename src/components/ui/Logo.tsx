@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useId } from 'react'
 import { cn } from '@/lib/utils'
 
 interface LogoProps {
@@ -8,6 +8,11 @@ interface LogoProps {
 }
 
 export function Logo({ size = 'md', showText = false, className }: LogoProps) {
+  const rawId = useId()
+  const safeId = rawId.replace(/:/g, '')
+  const glowId = `logo-glow-${safeId}`
+  const dropId = `logo-drop-${safeId}`
+
   const iconSizes = {
     sm: 'w-8 h-8 rounded-xl',
     md: 'w-9 h-9 rounded-xl',
@@ -54,18 +59,18 @@ export function Logo({ size = 'md', showText = false, className }: LogoProps) {
           className="w-full h-full p-1"
         >
           <defs>
-            <linearGradient id="logo-glow" x1="0%" y1="0%" x2="100%" y2="100%">
+            <linearGradient id={glowId} x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#E2FFA8" />
               <stop offset="60%" stopColor="#C5F36B" />
               <stop offset="100%" stopColor="#84CC16" />
             </linearGradient>
-            <filter id="logo-drop" x="-20%" y="-20%" width="140%" height="140%">
+            <filter id={dropId} x="-20%" y="-20%" width="140%" height="140%">
               <feDropShadow dx="0" dy="1" stdDeviation="2" floodColor="#C5F36B" floodOpacity="0.4" />
             </filter>
           </defs>
 
           {/* Stepped momentum anchor mark */}
-          <g filter="url(#logo-drop)">
+          <g filter={`url(#${dropId})`}>
             {/* Subtle base track */}
             <path
               d="M10 27 L18 27 C19.65 27 21 25.65 21 24 L21 19 C21 17.35 22.35 16 24 16 L29 16"
@@ -77,7 +82,7 @@ export function Logo({ size = 'md', showText = false, className }: LogoProps) {
             {/* Active momentum curve */}
             <path
               d="M10 22 C12 22 15 22 16.5 22 C18.15 22 19.5 20.65 19.5 19 L19.5 15 C19.5 13.35 20.85 12 22.5 12 L30 12"
-              stroke="url(#logo-glow)"
+              stroke={`url(#${glowId})`}
               strokeWidth="3.2"
               strokeLinecap="round"
               strokeLinejoin="round"
