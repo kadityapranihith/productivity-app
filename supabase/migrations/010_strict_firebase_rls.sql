@@ -84,7 +84,7 @@ DROP POLICY IF EXISTS "announcements_delete_all" ON announcements;
 -- users (read own + fellow circle members; write own only)
 CREATE POLICY "users_select_auth" ON users
   FOR SELECT USING (
-    auth.role() = 'authenticated'
+    COALESCE(auth.jwt() ->> 'email', '') <> ''
     AND (lower(email) = lower(COALESCE(auth.jwt() ->> 'email', '')) OR shares_group_with(id))
   );
 CREATE POLICY "users_insert_own" ON users
@@ -95,7 +95,7 @@ CREATE POLICY "users_update_own" ON users
 -- user_profiles (read own + fellow circle members; write own only)
 CREATE POLICY "user_profiles_select_auth" ON user_profiles
   FOR SELECT USING (
-    auth.role() = 'authenticated'
+    COALESCE(auth.jwt() ->> 'email', '') <> ''
     AND (user_id IN (SELECT current_app_user_ids()) OR shares_group_with(user_id))
   );
 CREATE POLICY "user_profiles_insert_own" ON user_profiles
@@ -166,7 +166,7 @@ CREATE POLICY "user_achievements_select_own_or_circle" ON user_achievements
 -- groups (admin-only update/delete; public + member + authenticated invite-code lookup)
 CREATE POLICY "groups_select_auth" ON groups
   FOR SELECT USING (
-    auth.role() = 'authenticated'
+    COALESCE(auth.jwt() ->> 'email', '') <> ''
     AND (visibility = 'public' OR is_group_member(id) OR invite_code IS NOT NULL)
   );
 CREATE POLICY "groups_insert_own" ON groups
@@ -179,7 +179,7 @@ CREATE POLICY "groups_delete_admin" ON groups
 -- group_members (self-join/leave; admin can kick)
 CREATE POLICY "group_members_select_auth" ON group_members
   FOR SELECT USING (
-    auth.role() = 'authenticated'
+    COALESCE(auth.jwt() ->> 'email', '') <> ''
     AND (user_id IN (SELECT current_app_user_ids()) OR is_group_member(group_id))
   );
 CREATE POLICY "group_members_insert_self_or_admin" ON group_members
