@@ -8,7 +8,8 @@ import {
 import { Card, StatCard, SectionHeader, Badge } from '@/components/ui'
 import { ConsistencyHeatmap } from '@/components/heatmap/ConsistencyHeatmap'
 import { useAppStore } from '@/lib/store'
-import type { Achievement, DailySummary } from '@/types'
+import { findEarnedBadgeForYear, getMonthlyConsistencyStats } from '@/lib/activityStats'
+import type { Achievement } from '@/types'
 
 const YEAR_MILESTONES = [50, 100, 200, 300]
 
@@ -32,8 +33,10 @@ export function ConsistencyPage() {
   const allTimeDays = stats.all_time_active_days ?? heatmapData.filter(d => d.qualifies_for_consistency).length
 
   const nextMilestone = YEAR_MILESTONES.find(m => m > activeDaysThisYear) ?? 300
-  const monthlyStats = getMonthlyStats(heatmapData)
-  const earnedIds = new Set(userAchievements.map(ua => ua.achievement_id))
+  const monthlyStats = getMonthlyConsistencyStats(heatmapData, year)
+  const earnedCurrentYearCount = achievements.filter(a =>
+    Boolean(findEarnedBadgeForYear(userAchievements, a.id, a.type, year))
+  ).length
 
   // Categorize official 21 badges
   const allTimeAchs = achievements.filter(a => a.type === 'all_time_worked')
@@ -63,7 +66,7 @@ export function ConsistencyPage() {
           </div>
           <div className="flex items-center gap-2 self-start sm:self-auto">
             <Badge variant="accent" className="px-3 py-1 text-xs">
-              {earnedIds.size} Badges Earned
+              {earnedCurrentYearCount} Badges Earned
             </Badge>
             <Badge variant="muted" className="px-3 py-1 text-xs">
               {allTimeDays} Days Worked
@@ -138,8 +141,8 @@ export function ConsistencyPage() {
         />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {allTimeAchs.map((ach) => {
-            const earned = earnedIds.has(ach.id)
-            const ua = userAchievements.find(x => x.achievement_id === ach.id)
+            const ua = findEarnedBadgeForYear(userAchievements, ach.id, ach.type, year)
+            const earned = Boolean(ua)
             const progress = ach.threshold ? Math.min(100, Math.round((allTimeDays / ach.threshold) * 100)) : 0
 
             return (
@@ -198,8 +201,8 @@ export function ConsistencyPage() {
         {/* 4 Active-Day Milestone Badge Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {yearActiveDayAchs.map((ach) => {
-            const earned = earnedIds.has(ach.id)
-            const ua = userAchievements.find(x => x.achievement_id === ach.id)
+            const ua = findEarnedBadgeForYear(userAchievements, ach.id, ach.type, year)
+            const earned = Boolean(ua)
             const progress = ach.threshold ? Math.min(100, Math.round((activeDaysThisYear / ach.threshold) * 100)) : 0
 
             return (
@@ -234,11 +237,10 @@ export function ConsistencyPage() {
           {MONTH_NAMES.map((monthName, idx) => {
             const ach = monthlyAchs.find(a => a.month === idx + 1)
             const monthStat = monthlyStats[idx]
-            const activeDays = monthStat?.activeDays ?? 0
-            const total = monthStat?.total ?? 30
-            const pct = total > 0 ? Math.round((activeDays / total) * 100) : 0
-            const earned = ach ? earnedIds.has(ach.id) : false
-            const ua = ach ? userAchievements.find(x => x.achievement_id === ach.id) : undefined
+            const activeDays = monthStat.activeDays
+            const total = monthStat.total
+            const pct = monthStat.pct
+            const earned = ach ? Boolean(findEarnedBadgeForYear(userAchievements, ach.id, ach.type, year)) : false
             const isCurrentOrPast = currentMonthIdx >= idx
 
             return (
@@ -314,8 +316,8 @@ export function ConsistencyPage() {
           >
             <FullYearBadge
               achievement={goatAch}
-              earned={earnedIds.has(goatAch.id)}
-              earnedAt={userAchievements.find(x => x.achievement_id === goatAch.id)?.earned_at}
+              earned={Boolean(findEarnedBadgeForYear(userAchievements, goatAch.id, goatAch.type, year))}
+              earnedAt={findEarnedBadgeForYear(userAchievements, goatAch.id, goatAch.type, year)?.earned_at}
               year={year}
             />
           </button>
@@ -425,17 +427,4 @@ function FullYearBadge({
       </div>
     </div>
   )
-}
-
-function getMonthlyStats(data: DailySummary[]) {
-  const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-  ]
-  return months.map((name, i) => {
-    const monthData = data.filter(d => new Date(d.date).getMonth() === i)
-    const activeDays = monthData.filter(d => d.qualifies_for_consistency).length
-    const total = monthData.length
-    return { month: i, name, activeDays, total }
-  })
 }

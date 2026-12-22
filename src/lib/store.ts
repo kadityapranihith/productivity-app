@@ -3,11 +3,17 @@ import { persist } from 'zustand/middleware'
 import { format } from 'date-fns'
 import type {
   User, UserProfile, Task, TaskCompletion, AdditionalTask,
-  Goal, UserAchievement, Achievement, Group, GroupLeaderboardEntry,
+  Goal, UserAchievement, Achievement, AchievementType, Group, GroupLeaderboardEntry,
   Announcement, JournalEntry, Notification, UserStats, DailySummary,
   CompletionStatus, GoalCategory
 } from '@/types'
 import { SYSTEM_ACHIEVEMENTS_CATALOG } from './achievementsCatalog'
+import {
+  computeStreakStats,
+  getDaysInMonth,
+  getDaysInYear,
+  hasEarnedBadgeForYear,
+} from './activityStats'
 import {
   emailToUuid,
   generateUuid,
@@ -591,13 +597,17 @@ export const useAppStore = create<AppState>()(
         const newTotalPoints = Math.max(0, state.stats.total_points + pointDelta)
         const newPointsToday = Math.max(0, state.stats.points_today + pointDelta)
 
-        // Update heatmap entry for today
+        // Update heatmap entry for today using main task completions only (matches cloud recomputation)
         // Colour is based on points ratio: >50% of total possible = bright green (normal), ≤50% = dim green (bare_minimum)
-        const totalPossibleToday = state.tasks.filter(t => t.is_active).length * 20
+        const activeTaskCount = state.tasks.filter(t => t.is_active).length
+        const todayMainPoints = newCompletions
+          .filter(c => c.date === todayStr)
+          .reduce((acc, c) => acc + (c.points_awarded || 0), 0)
+        const totalPossibleToday = activeTaskCount * 20
         const todayStatus: CompletionStatus =
-          newPointsToday === 0
+          todayMainPoints === 0
             ? 'none'
-            : totalPossibleToday > 0 && newPointsToday > totalPossibleToday * 0.5
+            : totalPossibleToday > 0 && todayMainPoints > totalPossibleToday * 0.5
               ? 'normal'
               : 'bare_minimum'
 
@@ -609,14 +619,20 @@ export const useAppStore = create<AppState>()(
             status: todayStatus,
             normal_completed: newCompletions.filter(c => c.date === todayStr && c.status === 'normal').length,
             bare_completed: newCompletions.filter(c => c.date === todayStr && c.status === 'bare_minimum').length,
-            total_tasks: state.tasks.length,
-            points_earned: newPointsToday,
+            total_tasks: Math.max(activeTaskCount, newCompletions.filter(c => c.date === todayStr).length),
+            points_earned: todayMainPoints,
             qualifies_for_consistency: todayStatus !== 'none',
           }
-        ]
+        ].sort((a, b) => a.date.localeCompare(b.date))
 
-        const activeDaysCount = newHeatmap.filter(d => d.qualifies_for_consistency).length
-        const newStreak = todayStatus !== 'none' ? Math.max(1, state.stats.current_streak) : 0
+        const currentYear = new Date().getFullYear()
+        const currentYearPrefix = `${currentYear}-`
+        const qualifyingDates = Array.from(
+          new Set(newHeatmap.filter(d => d.qualifies_for_consistency).map(d => d.date))
+        )
+        const activeDaysCount = qualifyingDates.filter(d => d.startsWith(currentYearPrefix)).length
+        const allTimeDaysCount = qualifyingDates.length
+        const { currentStreak: newStreak, longestStreak: computedLongestStreak } = computeStreakStats(qualifyingDates)
 
         const updatedLeaderboard = state.leaderboard.map(entry =>
           entry.user_id === state.user.id
@@ -629,21 +645,25 @@ export const useAppStore = create<AppState>()(
             : entry
         )
 
-        // Check milestone / badge unlocking (Strictly the 21 official badges)
+        // Check milestone / badge unlocking (Strictly the 21 official badges, year-scoped where applicable)
         const userCanonicalId = state.user.id || emailToUuid(state.user.email)
-        const earnedIds = new Set(state.userAchievements.map(ua => ua.achievement_id))
         const newEarned: UserAchievement[] = []
         const announcementsToBroadcast: Announcement[] = []
         const newNotifications: Notification[] = []
         const displayName = state.user.display_name || state.user.email.split('@')[0]
-        const currentYear = new Date().getFullYear()
 
-        const allTimeDaysCount = newHeatmap.filter(d => d.qualifies_for_consistency).length
-
-        // Helper to register an unlocked badge
-        const awardBadge = (id: string, name: string, icon: string, year?: number, month?: number) => {
-          if (earnedIds.has(id)) return
-          earnedIds.add(id)
+        // Helper to register an unlocked badge (prevents duplicates within the same year/all-time)
+        const awardBadge = (
+          id: string,
+          type: AchievementType,
+          name: string,
+          icon: string,
+          year?: number,
+          month?: number
+        ) => {
+          const allEarnedSoFar = [...state.userAchievements, ...newEarned]
+          const checkYear = year ?? currentYear
+          if (hasEarnedBadgeForYear(allEarnedSoFar, id, type, checkYear)) return
           const newUa: UserAchievement = {
             id: generateUuid(),
             user_id: userCanonicalId,
@@ -688,32 +708,32 @@ export const useAppStore = create<AppState>()(
         }
 
         // 1. All-time worked badges (365d, 500d, 1000d, 2000d)
-        const allTimeMilestones = [
-          { id: 'ach-alltime-365', name: '365 Days Worked', threshold: 365, icon: '🏅' },
-          { id: 'ach-alltime-500', name: '500 Days Worked', threshold: 500, icon: '💎' },
-          { id: 'ach-alltime-1000', name: '1,000 Days Worked', threshold: 1000, icon: '⚡' },
-          { id: 'ach-alltime-2000', name: '2,000 Days Worked', threshold: 2000, icon: '🌌' },
+        const allTimeMilestones: { id: string; type: AchievementType; name: string; threshold: number; icon: string }[] = [
+          { id: 'ach-alltime-365', type: 'all_time_worked', name: '365 Days Worked', threshold: 365, icon: '🏅' },
+          { id: 'ach-alltime-500', type: 'all_time_worked', name: '500 Days Worked', threshold: 500, icon: '💎' },
+          { id: 'ach-alltime-1000', type: 'all_time_worked', name: '1,000 Days Worked', threshold: 1000, icon: '⚡' },
+          { id: 'ach-alltime-2000', type: 'all_time_worked', name: '2,000 Days Worked', threshold: 2000, icon: '🌌' },
         ]
         for (const m of allTimeMilestones) {
           if (allTimeDaysCount >= m.threshold) {
-            awardBadge(m.id, m.name, m.icon)
+            awardBadge(m.id, m.type, m.name, m.icon)
           }
         }
 
         // 2. Calendar year active day badges (50d, 100d, 200d, 300d in current year)
-        const yearMilestones = [
-          { id: 'ach-50', name: `50 Days Badge ${currentYear}`, threshold: 50, icon: '🌱' },
-          { id: 'ach-100', name: `100 Days Badge ${currentYear}`, threshold: 100, icon: '🌿' },
-          { id: 'ach-200', name: `200 Days Badge ${currentYear}`, threshold: 200, icon: '🌳' },
-          { id: 'ach-300', name: `300 Days Badge ${currentYear}`, threshold: 300, icon: '🏔️' },
+        const yearMilestones: { id: string; type: AchievementType; name: string; threshold: number; icon: string }[] = [
+          { id: 'ach-50', type: 'active_days_50', name: `50 Days Badge (${currentYear})`, threshold: 50, icon: '🌱' },
+          { id: 'ach-100', type: 'active_days_100', name: `100 Days Badge (${currentYear})`, threshold: 100, icon: '🌿' },
+          { id: 'ach-200', type: 'active_days_200', name: `200 Days Badge (${currentYear})`, threshold: 200, icon: '🌳' },
+          { id: 'ach-300', type: 'active_days_300', name: `300 Days Badge (${currentYear})`, threshold: 300, icon: '🏔️' },
         ]
         for (const m of yearMilestones) {
           if (activeDaysCount >= m.threshold) {
-            awardBadge(m.id, m.name, m.icon, currentYear)
+            awardBadge(m.id, m.type, m.name, m.icon, currentYear)
           }
         }
 
-        // 3. Monthly consistency badges (Jan through Dec)
+        // 3. Monthly consistency badges (Jan through Dec — requires every calendar day in that month)
         const MONTH_CONFIG = [
           { id: 'ach-jan', name: 'January Consistency', month: 1, icon: '❄️' },
           { id: 'ach-feb', name: 'February Consistency', month: 2, icon: '💝' },
@@ -729,17 +749,22 @@ export const useAppStore = create<AppState>()(
           { id: 'ach-dec', name: 'December Consistency', month: 12, icon: '⭐' },
         ]
         for (const mc of MONTH_CONFIG) {
-          const daysInMonth = new Date(currentYear, mc.month, 0).getDate()
-          const monthPrefix = `${currentYear}-${String(mc.month).padStart(2, '0')}`
-          const activeInMonth = newHeatmap.filter(d => d.date.startsWith(monthPrefix) && d.qualifies_for_consistency).length
+          const daysInMonth = getDaysInMonth(currentYear, mc.month)
+          const monthPrefix = `${currentYear}-${String(mc.month).padStart(2, '0')}-`
+          const activeInMonth = qualifyingDates.filter(d => d.startsWith(monthPrefix)).length
           if (activeInMonth >= daysInMonth) {
-            awardBadge(mc.id, mc.name, mc.icon, currentYear, mc.month)
+            awardBadge(mc.id, 'monthly_consistency', `${mc.name} (${currentYear})`, mc.icon, currentYear, mc.month)
           }
         }
 
-        // 4. Complete Year GOAT Badge
-        if (activeDaysCount >= 365 || MONTH_CONFIG.every(m => earnedIds.has(m.id))) {
-          awardBadge('ach-year-goat', `${currentYear} Complete Year GOAT Badge`, '🐐', currentYear)
+        // 4. Complete Year GOAT Badge (leap-year safe: 366 on leap years, or all 12 monthly badges earned in currentYear)
+        const allEarnedAfterMonths = [...state.userAchievements, ...newEarned]
+        const daysInYear = getDaysInYear(currentYear)
+        const hasAllMonthsThisYear = MONTH_CONFIG.every(m =>
+          hasEarnedBadgeForYear(allEarnedAfterMonths, m.id, 'monthly_consistency', currentYear)
+        )
+        if (activeDaysCount >= daysInYear || hasAllMonthsThisYear) {
+          awardBadge('ach-year-goat', 'complete_year_goat', `${currentYear} Complete Year GOAT Badge`, '🐐', currentYear)
         }
 
         const updatedAchievements = newEarned.length > 0
@@ -759,7 +784,7 @@ export const useAppStore = create<AppState>()(
           active_days_this_year: activeDaysCount,
           all_time_active_days: allTimeDaysCount,
           current_streak: newStreak,
-          longest_streak: Math.max(state.stats.longest_streak, newStreak),
+          longest_streak: computedLongestStreak,
         }
 
         set({

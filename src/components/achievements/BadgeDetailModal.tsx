@@ -3,6 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { X, Trophy, CheckCircle2, Lock, Calendar, Star, Sparkles } from 'lucide-react'
 import { Badge, Button } from '@/components/ui'
 import { useAppStore } from '@/lib/store'
+import {
+  findEarnedBadgeForYear,
+  getDaysInYear,
+  getMonthlyConsistencyStats,
+} from '@/lib/activityStats'
 import { format } from 'date-fns'
 
 export function BadgeDetailModal() {
@@ -14,21 +19,36 @@ export function BadgeDetailModal() {
 
   if (!inspectingBadge) return null
 
+  const badgeYear = inspectingBadge.year ?? new Date().getFullYear()
   const activeDaysThisYear = stats.active_days_this_year
   const allTimeDays = stats.all_time_active_days ?? heatmapData.filter(d => d.qualifies_for_consistency).length
 
-  const userAch = userAchievements.find(ua => ua.achievement_id === inspectingBadge.id)
+  const userAch = findEarnedBadgeForYear(
+    userAchievements,
+    inspectingBadge.id,
+    inspectingBadge.type,
+    badgeYear
+  )
   const isEarned = Boolean(userAch)
+  const isFullYear = inspectingBadge.type === 'complete_year_goat' || inspectingBadge.type === 'full_year_consistency'
+  const isMonthly = inspectingBadge.type === 'monthly_consistency' && Boolean(inspectingBadge.month)
 
-  const relevantDays = inspectingBadge.type === 'all_time_worked' ? allTimeDays : activeDaysThisYear
-  let progress = 0
-  if (inspectingBadge.threshold) {
-    progress = Math.min(100, Math.round((relevantDays / inspectingBadge.threshold) * 100))
-  } else if (isEarned) {
-    progress = 100
+  let relevantDays = inspectingBadge.type === 'all_time_worked' ? allTimeDays : activeDaysThisYear
+  let targetDays = inspectingBadge.threshold ?? 0
+  if (isMonthly && inspectingBadge.month) {
+    const monthStat = getMonthlyConsistencyStats(heatmapData, badgeYear)[inspectingBadge.month - 1]
+    relevantDays = monthStat.activeDays
+    targetDays = monthStat.total
+  } else if (isFullYear) {
+    relevantDays = activeDaysThisYear
+    targetDays = getDaysInYear(badgeYear)
   }
 
-  const isFullYear = inspectingBadge.type === 'complete_year_goat' || inspectingBadge.type === 'full_year_consistency'
+  const progress = targetDays > 0
+    ? Math.min(100, Math.round((relevantDays / targetDays) * 100))
+    : isEarned
+      ? 100
+      : 0
 
   return (
     <AnimatePresence>
@@ -101,11 +121,11 @@ export function BadgeDetailModal() {
               </span>
             </div>
 
-            {inspectingBadge.threshold && (
+            {targetDays > 0 && (
               <div className="flex justify-between items-center">
                 <span className="text-[#5A6B5D]">Requirement</span>
                 <span className="text-[#F5F5F0] font-medium">
-                  {inspectingBadge.threshold} qualifying active days
+                  {targetDays} qualifying active days
                 </span>
               </div>
             )}
@@ -119,12 +139,12 @@ export function BadgeDetailModal() {
               </div>
             )}
 
-            {!isEarned && inspectingBadge.threshold && (
+            {!isEarned && targetDays > 0 && (
               <div>
                 <div className="flex justify-between items-center mb-1">
                   <span className="text-[#5A6B5D]">Current Progress</span>
                   <span className="text-[#F5F5F0] font-semibold">
-                    {relevantDays} / {inspectingBadge.threshold} days ({progress}%)
+                    {relevantDays} / {targetDays} days ({progress}%)
                   </span>
                 </div>
                 <div className="w-full h-1.5 bg-[#252A27] rounded-full overflow-hidden">

@@ -5,6 +5,7 @@ import { Camera, Edit3, Download, RotateCcw, LogOut, CheckCircle2 } from 'lucide
 import { Card, Button, Badge, Avatar, StatCard, SectionHeader } from '@/components/ui'
 import { ConsistencyHeatmap } from '@/components/heatmap/ConsistencyHeatmap'
 import { EditProfileModal } from '@/components/profile/EditProfileModal'
+import { getSystemAchievementsCatalog } from '@/lib/achievementsCatalog'
 import { useAppStore } from '@/lib/store'
 
 export function ProfilePage() {
@@ -22,10 +23,12 @@ export function ProfilePage() {
   const resetToFreshAccount = useAppStore(state => state.resetToFreshAccount)
   const logout = useAppStore(state => state.logout)
 
-  const earnedAchs = userAchievements.map(ua => ({
-    ...ua,
-    achievement: achievements.find(a => a.id === ua.achievement_id)
-  }))
+  const earnedAchs = userAchievements.map(ua => {
+    const uaYear = ua.year ?? currentYear
+    const matched = getSystemAchievementsCatalog(uaYear).find(a => a.id === ua.achievement_id)
+      ?? achievements.find(a => a.id === ua.achievement_id)
+    return { ...ua, achievement: matched }
+  })
 
   const handleExportData = () => {
     const state = useAppStore.getState()
