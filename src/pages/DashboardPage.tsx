@@ -57,7 +57,7 @@ export function DashboardPage() {
   const dailyProgress = totalTasks > 0 ? Math.round((totalCompleted / totalTasks) * 100) : 0
 
   return (
-    <div className="min-h-screen p-6 md:p-8 pb-24 md:pb-8 max-w-4xl mx-auto space-y-8">
+    <div className="min-h-screen p-4 sm:p-6 md:p-8 pb-28 md:pb-8 max-w-4xl mx-auto space-y-6 sm:space-y-8">
 
       {/* Header */}
       <motion.div {...fadeUp} className="mb-2">
@@ -71,9 +71,9 @@ export function DashboardPage() {
           </div>
 
           {/* Top-right: Streak + CTA buttons */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto shrink-0">
             {/* Streak pill */}
-            <div className="flex items-center gap-2 bg-[#1E2220] border border-[#262C28] rounded-xl px-3.5 py-2.5">
+            <div className="flex items-center gap-2 bg-[#1E2220] border border-[#262C28] rounded-xl px-3 py-2">
               <Flame className="w-4 h-4 text-[#F59E0B]" />
               <div className="text-left">
                 <span className="text-sm font-bold text-[#F5F5F0] block leading-none">{stats.current_streak}</span>
@@ -81,14 +81,14 @@ export function DashboardPage() {
               </div>
             </div>
 
-            <NavLink to="/my-day">
-              <Button size="md" className="gap-2">
+            <NavLink to="/my-day" className="flex-1 sm:flex-initial">
+              <Button size="md" className="w-full sm:w-auto gap-2 whitespace-nowrap">
                 <Target className="w-4 h-4" />
                 Plan My Day
               </Button>
             </NavLink>
 
-            <NavLink to="/journal">
+            <NavLink to="/journal" className="hidden sm:block">
               <Button variant="outline" size="md" className="gap-2">
                 <BookOpen className="w-4 h-4" />
                 Journal
@@ -238,43 +238,45 @@ function DashboardTaskRow({
   const color = categoryColor(task.category)
 
   return (
-    <div className="flex items-center gap-4 px-5 py-4 group hover:bg-[#181B19]/50 transition-colors">
-      {/* Category accent bar */}
-      <div className="w-1 h-10 rounded-full shrink-0" style={{ backgroundColor: color }} />
+    <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3.5 sm:py-4 group hover:bg-[#181B19]/50 transition-colors">
+      <div className="flex items-center gap-3 flex-1 min-w-0">
+        {/* Category accent bar */}
+        <div className="w-1 h-10 rounded-full shrink-0" style={{ backgroundColor: color }} />
 
-      {/* Task info */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-0.5">
-          <span className={`text-sm font-semibold truncate ${isNormal ? 'text-[#4ADE80]' : isBare ? 'text-[#F59E0B]' : 'text-[#F5F5F0]'}`}>
-            {task.title}
-          </span>
-          {isBare && <Badge variant="warning">Bare-min</Badge>}
-          {isNormal && <Badge variant="success">Done</Badge>}
-        </div>
-        <div className="flex items-center gap-3 text-xs text-[#5A6B5D]">
-          <span>{task.normal_target}</span>
-          <span className="text-[#2E3530]">·</span>
-          <span className="opacity-70">{task.min_target}</span>
+        {/* Task info */}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+            <span className={`text-sm font-semibold truncate ${isNormal ? 'text-[#4ADE80]' : isBare ? 'text-[#F59E0B]' : 'text-[#F5F5F0]'}`}>
+              {task.title}
+            </span>
+            {isBare && <Badge variant="warning">Bare-min</Badge>}
+            {isNormal && <Badge variant="success">Done</Badge>}
+          </div>
+          <div className="flex items-center gap-2 sm:gap-3 text-xs text-[#5A6B5D] flex-wrap">
+            <span className="truncate max-w-full">{task.normal_target}</span>
+            <span className="text-[#2E3530]">·</span>
+            <span className="opacity-70 truncate max-w-full">{task.min_target}</span>
+          </div>
         </div>
       </div>
 
       {/* Action buttons */}
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-2 shrink-0 pl-4 sm:pl-0">
         {!isNormal && (
-          <div className="flex gap-2">
+          <div className="flex gap-2 w-full sm:w-auto">
             {!isBare && (
               <button
                 onClick={() => onComplete('bare_minimum')}
-                className="px-3 py-1.5 text-xs font-semibold bg-[#252A27] text-[#8B9A8E] hover:text-[#F59E0B] hover:bg-[#2E3530] rounded-lg transition-colors border border-[#2E3530]"
+                className="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 text-xs font-semibold bg-[#252A27] text-[#8B9A8E] hover:text-[#F59E0B] hover:bg-[#2E3530] rounded-lg transition-colors border border-[#2E3530]"
               >
                 Bare min
               </button>
             )}
             <button
               onClick={() => onComplete('normal')}
-              className="px-3 py-1.5 text-xs font-semibold bg-[rgba(197,243,107,0.12)] text-[#C5F36B] hover:bg-[rgba(197,243,107,0.2)] rounded-lg transition-colors border border-[rgba(197,243,107,0.25)]"
+              className="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 text-xs font-semibold bg-[rgba(197,243,107,0.12)] text-[#C5F36B] hover:bg-[rgba(197,243,107,0.2)] rounded-lg transition-colors border border-[rgba(197,243,107,0.25)]"
             >
-              {isBare ? 'Complete' : 'Complete'}
+              Complete
             </button>
           </div>
         )}
@@ -282,7 +284,7 @@ function DashboardTaskRow({
         {isNormal && (
           <button
             onClick={() => onComplete('none')}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#4ADE80] hover:text-[#F87171] hover:bg-[#252A27] rounded-lg transition-colors border border-[#262C28]"
+            className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 text-xs font-semibold text-[#4ADE80] hover:text-[#F87171] hover:bg-[#252A27] rounded-lg transition-colors border border-[#262C28]"
             title="Click to undo"
           >
             <CheckCircle2 className="w-4 h-4" />

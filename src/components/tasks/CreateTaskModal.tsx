@@ -104,7 +104,7 @@ export function CreateTaskModal({ isOpen, onClose, taskToEdit }: CreateTaskModal
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-6">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -117,7 +117,7 @@ export function CreateTaskModal({ isOpen, onClose, taskToEdit }: CreateTaskModal
           initial={{ opacity: 0, scale: 0.96, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 12 }}
-          className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-[#181B19] border border-[#262C28] rounded-2xl shadow-2xl p-6 z-10"
+          className="relative w-full max-w-xl max-h-[88dvh] overflow-y-auto bg-[#181B19] border border-[#262C28] rounded-2xl shadow-2xl p-4 sm:p-6 z-10 pb-safe"
         >
           <div className="flex items-center justify-between pb-4 border-b border-[#262C28] mb-5">
             <div>

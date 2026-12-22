@@ -62,7 +62,7 @@ export function MyDayPage() {
   const progress = totalTasks > 0 ? Math.round((completedCount / totalTasks) * 100) : 0
 
   return (
-    <div className="min-h-screen p-6 md:p-8 pb-24 md:pb-8 max-w-3xl mx-auto">
+    <div className="min-h-screen p-4 sm:p-6 md:p-8 pb-28 md:pb-8 max-w-3xl mx-auto">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
@@ -200,9 +200,10 @@ export function MyDayPage() {
                 <Badge variant="accent">+5</Badge>
                 <button
                   onClick={() => deleteAdditionalTask(task.id)}
-                  className="p-1 text-[#5A6B5D] hover:text-[#F87171] transition-colors"
+                  aria-label="Delete bonus task"
+                  className="p-2 text-[#5A6B5D] hover:text-[#F87171] transition-colors"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-4 h-4" />
                 </button>
               </div>
             ))}
@@ -283,30 +284,30 @@ function TaskCardItem({
           : 'border-[#262C28]'
     )}>
       <div className="p-4">
-        <div className="flex items-start justify-between gap-3 mb-3">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-start justify-between gap-2 mb-3">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: color }} />
-            <h3 className="text-sm font-semibold text-[#F5F5F0]">{task.title}</h3>
+            <h3 className="text-sm font-semibold text-[#F5F5F0] truncate">{task.title}</h3>
             {task.counts_for_consistency && (
-              <Flame className="w-3.5 h-3.5 text-[#F59E0B]" aria-label="Counts towards streak" />
+              <Flame className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" aria-label="Counts towards streak" />
             )}
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 shrink-0">
             {isNormal && <Badge variant="success">Done ✓</Badge>}
             {isBare && <Badge variant="warning">Bare-min</Badge>}
             <button
               onClick={onEdit}
               title="Edit Task"
-              className="p-1 text-[#5A6B5D] hover:text-[#C5F36B] transition-colors"
+              className="p-1.5 text-[#5A6B5D] hover:text-[#C5F36B] transition-colors"
             >
-              <Edit3 className="w-3.5 h-3.5" />
+              <Edit3 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             </button>
             <button
               onClick={onDelete}
               title="Delete Task"
-              className="p-1 text-[#5A6B5D] hover:text-[#F87171] transition-colors"
+              className="p-1.5 text-[#5A6B5D] hover:text-[#F87171] transition-colors"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
             </button>
           </div>
         </div>
@@ -335,7 +336,7 @@ function TaskCardItem({
             <button
               onClick={() => onMark(isBare ? 'none' : 'bare_minimum')}
               className={cn(
-                'flex-1 py-2.5 transition-colors',
+                'flex-1 py-3 sm:py-2.5 transition-colors',
                 isBare
                   ? 'bg-[rgba(245,158,11,0.15)] text-[#F59E0B]'
                   : 'text-[#8B9A8E] hover:text-[#F59E0B] hover:bg-[#1E2220]'
@@ -345,9 +346,9 @@ function TaskCardItem({
             </button>
             <button
               onClick={() => onMark('normal')}
-              className="flex-1 py-2.5 text-[#8B9A8E] hover:text-[#C5F36B] hover:bg-[rgba(197,243,107,0.06)] transition-colors"
+              className="flex-1 py-3 sm:py-2.5 text-[#8B9A8E] hover:text-[#C5F36B] hover:bg-[rgba(197,243,107,0.06)] transition-colors"
             >
-              {isBare ? 'Complete' : 'Complete'}
+              Complete
             </button>
           </>
         )}
@@ -355,7 +356,7 @@ function TaskCardItem({
         {isNormal && (
           <button
             onClick={() => onMark('none')}
-            className="w-full py-2.5 text-[#5A6B5D] hover:text-[#F87171] hover:bg-[rgba(248,113,113,0.05)] transition-colors"
+            className="w-full py-3 sm:py-2.5 text-[#5A6B5D] hover:text-[#F87171] hover:bg-[rgba(248,113,113,0.05)] transition-colors"
           >
             Undo
           </button>

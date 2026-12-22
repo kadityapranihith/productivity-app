@@ -306,7 +306,7 @@ export function GroupsPage() {
   ]
 
   return (
-    <div className="min-h-screen p-6 md:p-8 pb-24 md:pb-8 max-w-4xl mx-auto space-y-6">
+    <div className="min-h-screen p-4 sm:p-6 md:p-8 pb-28 md:pb-8 max-w-4xl mx-auto space-y-6">
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
@@ -316,19 +316,19 @@ export function GroupsPage() {
               Accountability with trusted peers. Task names and journals stay strictly private.
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
             <Button
               variant="outline"
               size="sm"
               onClick={() => refreshGroupsAndMembers()}
               disabled={isRefreshing}
-              className="gap-1.5"
+              className="gap-1.5 flex-1 sm:flex-initial justify-center"
               title="Refresh circles and members from cloud"
             >
               <RefreshCw className={cn("w-3.5 h-3.5", isRefreshing && "animate-spin")} />
               <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
             </Button>
-            <Button onClick={() => setShowCreateModal(true)} size="sm" className="gap-1.5">
+            <Button onClick={() => setShowCreateModal(true)} size="sm" className="gap-1.5 flex-1 sm:flex-initial justify-center">
               <Plus className="w-3.5 h-3.5" />
               Create Circle
             </Button>
@@ -337,7 +337,7 @@ export function GroupsPage() {
       </motion.div>
 
       {/* Tabs */}
-      <div className="flex gap-1 p-1 bg-[#1E2220] rounded-xl border border-[#262C28] w-fit overflow-x-auto">
+      <div className="flex gap-1 p-1 bg-[#1E2220] rounded-xl border border-[#262C28] w-full sm:w-fit max-w-full overflow-x-auto no-scrollbar">
         {tabs.map(t => (
           <button
             key={t.key}
@@ -401,14 +401,14 @@ export function GroupsPage() {
             <h3 className="text-xs font-bold text-[#F5F5F0] uppercase tracking-wider mb-2">
               Join Circle by Invite Code
             </h3>
-            <form onSubmit={handleJoinByCode} className="flex gap-2">
+            <form onSubmit={handleJoinByCode} className="flex flex-col sm:flex-row gap-2">
               <Input
                 placeholder="Enter invite code (e.g. GRIND2026)"
                 value={inviteCodeInput}
                 onChange={e => setInviteCodeInput(e.target.value)}
                 className="flex-1"
               />
-              <Button type="submit" size="md">
+              <Button type="submit" size="md" className="whitespace-nowrap">
                 Join Circle
               </Button>
             </form>
@@ -461,9 +461,11 @@ export function GroupsPage() {
 
                 {/* Invite Code with Copy */}
                 {activeGroup.invite_code && (
-                  <div className="flex items-center gap-2 bg-[#181B19] px-3.5 py-2 rounded-xl border border-[#2E3530] shrink-0">
-                    <span className="text-xs text-[#8B9A8E]">Invite Code:</span>
-                    <span className="text-xs font-mono font-bold text-[#C5F36B] tracking-wider">{activeGroup.invite_code}</span>
+                  <div className="flex items-center justify-between sm:justify-start gap-2 bg-[#181B19] px-3.5 py-2 rounded-xl border border-[#2E3530] w-full sm:w-auto shrink-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-xs text-[#8B9A8E] shrink-0">Invite Code:</span>
+                      <span className="text-xs font-mono font-bold text-[#C5F36B] tracking-wider truncate">{activeGroup.invite_code}</span>
+                    </div>
                     <button
                       type="button"
                       onClick={() => {
@@ -512,7 +514,7 @@ export function GroupsPage() {
                       key={member.user_id}
                       onClick={() => setViewingFriend(member.user_id)}
                       className={cn(
-                        'flex items-center gap-4 p-4 rounded-xl border transition-all cursor-pointer group',
+                        'flex items-center gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer group',
                         isSelf
                           ? 'bg-[rgba(197,243,107,0.04)] border-[rgba(197,243,107,0.2)]'
                           : 'bg-[#1E2220] border-[#262C28] hover:border-[#2E3530] hover:bg-[#252A27]'
@@ -521,7 +523,7 @@ export function GroupsPage() {
                       <Avatar src={member.avatar_url} name={member.display_name} size="md" />
 
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                           <span className="text-sm font-semibold text-[#F5F5F0] truncate group-hover:text-[#C5F36B] transition-colors">
                             {member.display_name}
                           </span>
@@ -541,7 +543,7 @@ export function GroupsPage() {
                             </Badge>
                           )}
                         </div>
-                        <div className="flex items-center gap-3 mt-1 text-xs text-[#5A6B5D]">
+                        <div className="flex items-center flex-wrap gap-x-2.5 gap-y-0.5 mt-1 text-xs text-[#5A6B5D]">
                           <span>{member.streak}d streak</span>
                           <span>·</span>
                           <span>{member.active_days} active days</span>
@@ -550,7 +552,7 @@ export function GroupsPage() {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex items-center gap-1 shrink-0">
                         {isUserAdmin && !isSelf && (
                           <button
                             type="button"
@@ -560,7 +562,7 @@ export function GroupsPage() {
                                 kickMember(activeGroup.id, member.user_id)
                               }
                             }}
-                            className="p-1.5 hover:bg-[rgba(248,113,113,0.12)] rounded-lg text-[#5A6B5D] hover:text-[#F87171] transition-all"
+                            className="p-2 hover:bg-[rgba(248,113,113,0.12)] rounded-lg text-[#5A6B5D] hover:text-[#F87171] transition-all"
                             title="Remove from circle"
                           >
                             <UserMinus className="w-4 h-4" />
@@ -573,11 +575,11 @@ export function GroupsPage() {
                               e.stopPropagation()
                               handleLeaveCircle()
                             }}
-                            className="flex items-center gap-1 px-2.5 py-1 text-xs text-[#8B9A8E] hover:text-[#F87171] hover:bg-[rgba(248,113,113,0.1)] rounded-lg transition-all"
+                            className="flex items-center gap-1 px-2 py-1.5 text-xs text-[#8B9A8E] hover:text-[#F87171] hover:bg-[rgba(248,113,113,0.1)] rounded-lg transition-all"
                             title="Leave circle"
                           >
                             <LogOut className="w-3.5 h-3.5" />
-                            <span>Leave</span>
+                            <span className="hidden sm:inline">Leave</span>
                           </button>
                         )}
                         <Button
@@ -587,9 +589,10 @@ export function GroupsPage() {
                             e.stopPropagation()
                             setViewingFriend(member.user_id)
                           }}
-                          className="text-xs text-[#8B9A8E] group-hover:text-[#C5F36B]"
+                          className="text-xs text-[#8B9A8E] group-hover:text-[#C5F36B] px-2 sm:px-3"
                         >
-                          View Profile
+                          <span className="hidden sm:inline">View Profile</span>
+                          <ChevronRight className="w-4 h-4 sm:hidden" />
                         </Button>
                       </div>
                     </div>
@@ -650,7 +653,7 @@ export function GroupsPage() {
                     )}
                   </div>
                 ) : (
-                  <div className="p-4 bg-[#181B19] border border-[#262C28] rounded-xl flex items-center justify-between gap-4">
+                  <div className="p-4 bg-[#181B19] border border-[#262C28] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                     <div>
                       <h4 className="text-sm font-semibold text-[#F5F5F0]">Leave Circle</h4>
                       <p className="text-xs text-[#8B9A8E] mt-0.5">
@@ -661,7 +664,7 @@ export function GroupsPage() {
                       variant="ghost"
                       size="sm"
                       onClick={handleLeaveCircle}
-                      className="text-xs text-[#F87171] hover:bg-[rgba(248,113,113,0.1)] gap-1.5 shrink-0"
+                      className="text-xs text-[#F87171] hover:bg-[rgba(248,113,113,0.1)] gap-1.5 shrink-0 self-start sm:self-center"
                     >
                       <LogOut className="w-3.5 h-3.5" />
                       Leave Circle
@@ -703,13 +706,13 @@ export function GroupsPage() {
                 </div>
 
                 {/* Time period filter */}
-                <div className="flex gap-1 p-1 bg-[#181B19] rounded-lg border border-[#2E3530]">
+                <div className="flex gap-1 p-1 bg-[#181B19] rounded-lg border border-[#2E3530] w-full sm:w-auto overflow-x-auto no-scrollbar">
                   {(['daily', 'weekly', 'monthly', 'alltime'] as const).map(f => (
                     <button
                       key={f}
                       onClick={() => setLbFilter(f)}
                       className={cn(
-                        'px-2.5 py-1 text-xs font-semibold rounded-md transition-all capitalize',
+                        'flex-1 sm:flex-initial px-2.5 py-1.5 sm:py-1 text-xs font-semibold rounded-md transition-all capitalize whitespace-nowrap',
                         lbFilter === f
                           ? 'bg-[#252A27] text-[#C5F36B]'
                           : 'text-[#5A6B5D] hover:text-[#8B9A8E]'
@@ -888,11 +891,11 @@ export function GroupsPage() {
 
       {/* Create Group Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="w-full max-w-md bg-[#181B19] border border-[#262C28] rounded-2xl p-6 shadow-2xl"
+            className="w-full max-w-md max-h-[88dvh] overflow-y-auto bg-[#181B19] border border-[#262C28] rounded-2xl p-5 sm:p-6 shadow-2xl pb-safe"
           >
             <h2 className="text-lg font-bold text-[#F5F5F0] mb-1">Create Circle</h2>
             <p className="text-xs text-[#5A6B5D] mb-4">Start a private group</p>
@@ -1053,20 +1056,20 @@ function LeaderboardRow({
     <div
       onClick={onClick}
       className={cn(
-        'flex items-center gap-4 p-4 rounded-xl border transition-all cursor-pointer group',
+        'flex items-center gap-2.5 sm:gap-4 p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer group',
         isCurrentUser
           ? 'bg-[rgba(197,243,107,0.04)] border-[rgba(197,243,107,0.2)]'
           : 'bg-[#1E2220] border-[#262C28] hover:border-[#2E3530] hover:bg-[#252A27]'
       )}
     >
-      <div className="w-8 text-center font-bold text-sm">
+      <div className="w-6 sm:w-8 text-center font-bold text-xs sm:text-sm shrink-0">
         <span className={rankColor}>#{entry.rank}</span>
       </div>
 
       <Avatar src={entry.avatar_url} name={entry.display_name} size="md" />
 
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
           <span className="text-sm font-semibold text-[#F5F5F0] truncate group-hover:text-[#C5F36B] transition-colors">
             {entry.display_name}
           </span>
@@ -1077,14 +1080,14 @@ function LeaderboardRow({
           )}
           {isCurrentUser && <Badge variant="accent">You</Badge>}
         </div>
-        <div className="flex items-center gap-2 mt-0.5 text-xs text-[#5A6B5D]">
+        <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 mt-0.5 text-xs text-[#5A6B5D]">
           <span>{entry.streak}d streak</span>
           <span>·</span>
           <span>{entry.active_days} active days</span>
         </div>
       </div>
 
-      <div className="text-right">
+      <div className="text-right shrink-0">
         <p className="text-sm font-bold text-[#C5F36B]">{entry.points.toLocaleString()}</p>
         <p className="text-[10px] text-[#5A6B5D]">points</p>
       </div>

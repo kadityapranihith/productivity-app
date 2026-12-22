@@ -34,7 +34,7 @@ export function GroupSwitcher() {
             className="fixed inset-0 z-40"
             onClick={() => setIsOpen(false)}
           />
-          <div className="absolute top-full left-0 right-0 mt-1.5 bg-[#181B19] border border-[#2E3530] rounded-xl shadow-xl py-1 z-50 divide-y divide-[#262C28]">
+          <div className="absolute top-full left-0 min-w-[215px] sm:right-0 mt-1.5 bg-[#181B19] border border-[#2E3530] rounded-xl shadow-xl py-1 z-50 divide-y divide-[#262C28]">
             <div className="px-3 py-1.5 text-[10px] font-semibold text-[#5A6B5D] uppercase tracking-wider">
               Your Accountability Groups
             </div>
@@ -48,7 +48,7 @@ export function GroupSwitcher() {
                       setActiveGroup(group.id)
                       setIsOpen(false)
                     }}
-                    className="w-full flex items-center justify-between px-3 py-2 text-xs text-[#F5F5F0] hover:bg-[#1E2220] transition-colors"
+                    className="w-full flex items-center justify-between px-3 py-2.5 text-xs text-[#F5F5F0] hover:bg-[#1E2220] transition-colors"
                   >
                     <div className="flex items-center gap-2 truncate">
                       <Users className="w-3.5 h-3.5 text-[#8B9A8E]" />

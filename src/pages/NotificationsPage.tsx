@@ -27,7 +27,7 @@ export function NotificationsPage() {
   const read = notifications.filter(n => n.read)
 
   return (
-    <div className="min-h-screen p-6 md:p-8 pb-24 md:pb-8 max-w-2xl mx-auto">
+    <div className="min-h-screen p-4 sm:p-6 md:p-8 pb-28 md:pb-8 max-w-2xl mx-auto">
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
         <div className="flex items-start justify-between">
           <div>

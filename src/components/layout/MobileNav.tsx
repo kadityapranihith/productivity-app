@@ -15,15 +15,15 @@ export function MobileNav() {
   const hasUnreadCircleActivity = useAppStore(state => state.hasUnreadCircleActivity)
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-[#181B19] border-t border-[#262C28] z-50">
-      <div className="flex items-center justify-around px-2 py-2 pb-safe">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-[#181B19]/95 backdrop-blur-md border-t border-[#262C28] z-50">
+      <div className="flex items-center justify-around px-1 pt-1.5 pb-safe">
         {mobileNav.map(({ to, icon: Icon, label }) => (
           <NavLink
             key={to}
             to={to}
             className={({ isActive }) =>
               cn(
-                'flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-lg transition-colors relative',
+                'flex-1 flex flex-col items-center justify-center gap-0.5 min-h-[46px] px-1 py-1 rounded-lg transition-colors relative active:scale-95',
                 isActive ? 'text-[#C5F36B]' : 'text-[#5A6B5D]'
               )
             }
@@ -37,7 +37,7 @@ export function MobileNav() {
                 </span>
               )}
             </div>
-            <span className="text-[9px] font-medium">{label}</span>
+            <span className="text-[10px] font-medium leading-tight">{label}</span>
           </NavLink>
         ))}
       </div>

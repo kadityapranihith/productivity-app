@@ -57,14 +57,14 @@ export function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen p-6 md:p-8 pb-24 md:pb-8 max-w-3xl mx-auto space-y-6">
+    <div className="min-h-screen p-4 sm:p-6 md:p-8 pb-28 md:pb-8 max-w-3xl mx-auto space-y-6">
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
         <h1 className="text-2xl md:text-3xl font-bold text-[#F5F5F0]">Profile</h1>
       </motion.div>
 
       {/* Profile Card */}
-      <Card className="p-6 bg-[#1E2220] border-[#262C28]">
-        <div className="flex flex-col sm:flex-row items-start gap-5">
+      <Card className="p-4 sm:p-6 bg-[#1E2220] border-[#262C28]">
+        <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5">
           <div className="relative">
             <Avatar src={user.avatar_url} name={user.display_name} size="xl" />
             <button
@@ -75,17 +75,17 @@ export function ProfilePage() {
               <Camera className="w-3.5 h-3.5 text-[#101211]" />
             </button>
           </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="text-xl font-bold text-[#F5F5F0]">{user.display_name}</h2>
-                <p className="text-xs text-[#5A6B5D] font-mono">{user.email}</p>
+          <div className="flex-1 min-w-0 w-full">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-xl font-bold text-[#F5F5F0] truncate">{user.display_name}</h2>
+                <p className="text-xs text-[#5A6B5D] font-mono break-all">{user.email}</p>
               </div>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setIsEditModalOpen(true)}
-                className="gap-1.5 shrink-0"
+                className="gap-1.5 shrink-0 self-start"
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 Edit Profile
@@ -165,12 +165,12 @@ export function ProfilePage() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
           <Button
             variant="outline"
             size="sm"
             onClick={handleExportData}
-            className="gap-2 text-[#F5F5F0] hover:text-[#C5F36B] border-[#2E3530]"
+            className="w-full sm:w-auto justify-center gap-2 text-[#F5F5F0] hover:text-[#C5F36B] border-[#2E3530]"
           >
             <Download className="w-4 h-4" />
             Export Data
@@ -184,7 +184,7 @@ export function ProfilePage() {
                 resetToFreshAccount()
               }
             }}
-            className="gap-2 text-[#C5F36B] border-[rgba(197,243,107,0.3)] hover:bg-[rgba(197,243,107,0.1)]"
+            className="w-full sm:w-auto justify-center gap-2 text-[#C5F36B] border-[rgba(197,243,107,0.3)] hover:bg-[rgba(197,243,107,0.1)]"
           >
             <RotateCcw className="w-4 h-4" />
             Reset Progress
@@ -194,7 +194,7 @@ export function ProfilePage() {
             variant="outline"
             size="sm"
             onClick={logout}
-            className="gap-2 text-[#F87171] border-[rgba(248,113,113,0.3)] hover:bg-[rgba(248,113,113,0.1)]"
+            className="w-full sm:w-auto justify-center gap-2 text-[#F87171] border-[rgba(248,113,113,0.3)] hover:bg-[rgba(248,113,113,0.1)]"
           >
             <LogOut className="w-4 h-4" />
             Sign Out

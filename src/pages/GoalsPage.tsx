@@ -36,9 +36,9 @@ export function GoalsPage() {
   const lifetime = filtered.filter(g => g.period === 'lifetime')
 
   return (
-    <div className="min-h-screen p-6 md:p-8 pb-24 md:pb-8 max-w-4xl mx-auto">
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+    <div className="min-h-screen p-4 sm:p-6 md:p-8 pb-28 md:pb-8 max-w-4xl mx-auto">
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-6 sm:mb-8">
+        <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-[#F5F5F0]">Goals</h1>
             <p className="text-sm text-[#5A6B5D] mt-1">Weekly, monthly, yearly & lifetime targets.</p>
@@ -51,13 +51,13 @@ export function GoalsPage() {
       </motion.div>
 
       {/* Filter tabs */}
-      <div className="flex gap-1 p-1 bg-[#1E2220] rounded-xl border border-[#262C28] w-fit mb-6">
+      <div className="flex gap-1 p-1 bg-[#1E2220] rounded-xl border border-[#262C28] w-full sm:w-fit max-w-full overflow-x-auto no-scrollbar mb-6">
         {(['all', 'weekly', 'monthly', 'yearly', 'lifetime'] as const).map(f => (
           <button
             key={f}
             onClick={() => setFilter(f)}
             className={cn(
-              'px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all capitalize',
+              'flex-1 sm:flex-initial px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all capitalize whitespace-nowrap',
               filter === f
                 ? 'bg-[#252A27] text-[#C5F36B]'
                 : 'text-[#8B9A8E] hover:text-[#F5F5F0]'
@@ -246,28 +246,28 @@ function GoalCard({
           </div>
         </div>
 
-        {/* Action buttons — visible on hover */}
-        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all">
+        {/* Action buttons — always visible on touch/mobile, hover-reveal on desktop */}
+        <div className="flex items-center gap-0.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all shrink-0">
           <button
             onClick={() => onToggleDone(goal.id, !isDone)}
             title={isDone ? 'Mark as incomplete' : 'Mark as done'}
-            className="p-1 rounded text-[#5A6B5D] hover:text-[#4ADE80] transition-colors"
+            className="p-1.5 rounded text-[#5A6B5D] hover:text-[#4ADE80] transition-colors"
           >
-            <CheckCircle2 className="w-3.5 h-3.5" />
+            <CheckCircle2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
           </button>
           <button
             onClick={() => onEdit(goal)}
             title="Edit goal"
-            className="p-1 rounded text-[#5A6B5D] hover:text-[#C5F36B] transition-colors"
+            className="p-1.5 rounded text-[#5A6B5D] hover:text-[#C5F36B] transition-colors"
           >
-            <Edit3 className="w-3.5 h-3.5" />
+            <Edit3 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
           </button>
           <button
             onClick={() => onDelete(goal.id)}
             title="Delete goal"
-            className="p-1 hover:bg-[rgba(248,113,113,0.1)] rounded text-[#5A6B5D] hover:text-[#F87171] transition-all"
+            className="p-1.5 hover:bg-[rgba(248,113,113,0.1)] rounded text-[#5A6B5D] hover:text-[#F87171] transition-all"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
           </button>
         </div>
       </div>
@@ -306,19 +306,19 @@ function GoalCard({
       <div className="flex items-center justify-between pt-2 border-t border-[#1A1D1B]">
         {/* +/- progress controls — hidden when no numeric target or done */}
         {hasNumericTarget && !isDone ? (
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => onProgress(goal.id, -1)}
               disabled={goal.current_value <= 0}
-              className="w-6 h-6 rounded-md bg-[#181B19] hover:bg-[#252A27] border border-[#262C28] text-[#8B9A8E] hover:text-[#F5F5F0] flex items-center justify-center text-xs disabled:opacity-30 transition-colors"
+              className="w-8 h-8 sm:w-7 sm:h-7 rounded-md bg-[#181B19] hover:bg-[#252A27] border border-[#262C28] text-[#8B9A8E] hover:text-[#F5F5F0] flex items-center justify-center text-xs disabled:opacity-30 transition-colors"
             >
-              <Minus className="w-3 h-3" />
+              <Minus className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
             </button>
             <button
               onClick={() => onProgress(goal.id, 1)}
-              className="w-6 h-6 rounded-md bg-[#181B19] hover:bg-[#252A27] border border-[#262C28] text-[#8B9A8E] hover:text-[#C5F36B] flex items-center justify-center text-xs transition-colors"
+              className="w-8 h-8 sm:w-7 sm:h-7 rounded-md bg-[#181B19] hover:bg-[#252A27] border border-[#262C28] text-[#8B9A8E] hover:text-[#C5F36B] flex items-center justify-center text-xs transition-colors"
             >
-              <Plus className="w-3 h-3" />
+              <Plus className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
             </button>
           </div>
         ) : (

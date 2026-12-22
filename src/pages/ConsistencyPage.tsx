@@ -51,7 +51,7 @@ export function ConsistencyPage() {
   )
 
   return (
-    <div className="min-h-screen p-6 md:p-8 pb-24 md:pb-8 max-w-5xl mx-auto space-y-6">
+    <div className="min-h-screen p-4 sm:p-6 md:p-8 pb-28 md:pb-8 max-w-5xl mx-auto space-y-6">
       {/* Page Header */}
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -184,7 +184,7 @@ export function ConsistencyPage() {
               style={{ width: `${Math.min(100, (activeDaysThisYear / 300) * 100)}%` }}
             />
           </div>
-          <div className="mt-2.5 flex items-center justify-between text-[11px] text-[#5A6B5D]">
+          <div className="mt-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-[#5A6B5D]">
             <span>
               {nextMilestone > activeDaysThisYear
                 ? `${nextMilestone - activeDaysThisYear} more days to ${nextMilestone}-day milestone`
