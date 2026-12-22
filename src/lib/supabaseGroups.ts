@@ -353,7 +353,7 @@ export async function syncAnnouncementToSupabase(ann: Announcement): Promise<boo
 }
 
 /**
- * Fetch announcements for a group from Supabase.
+ * Fetch announcements for a group from Supabase, enriched with member display_name & avatar_url.
  */
 export async function fetchAnnouncementsFromSupabase(groupId: string): Promise<Announcement[]> {
   try {
@@ -363,16 +363,44 @@ export async function fetchAnnouncementsFromSupabase(groupId: string): Promise<A
       .eq('group_id', groupId)
       .order('created_at', { ascending: false })
 
-    if (error || !Array.isArray(data)) return []
+    if (error || !Array.isArray(data) || data.length === 0) return []
 
-    return data.map((r: any) => ({
-      id: r.id,
-      group_id: r.group_id,
-      user_id: r.user_id,
-      content: r.content,
-      type: r.type || 'general',
-      created_at: r.created_at || new Date().toISOString(),
-    }))
+    const userIds = Array.from(new Set(data.map((r: any) => r.user_id).filter(Boolean)))
+    const profileMap = new Map<string, { display_name?: string; avatar_url?: string }>()
+    const emailMap = new Map<string, string>()
+
+    if (userIds.length > 0) {
+      const [{ data: profiles }, { data: usersData }] = await Promise.all([
+        supabase.from('user_profiles').select('user_id, display_name, avatar_url').in('user_id', userIds),
+        supabase.from('users').select('id, email').in('id', userIds),
+      ])
+      if (Array.isArray(profiles)) {
+        profiles.forEach(p => profileMap.set(p.user_id, p))
+      }
+      if (Array.isArray(usersData)) {
+        usersData.forEach(u => emailMap.set(u.id, u.email))
+      }
+    }
+
+    return data.map((r: any) => {
+      const prof = profileMap.get(r.user_id)
+      const email = emailMap.get(r.user_id) || ''
+      const displayName = prof?.display_name || (email ? email.split('@')[0] : 'Member')
+      const avatarUrl = prof?.avatar_url || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(displayName)}`
+
+      return {
+        id: r.id,
+        group_id: r.group_id,
+        user_id: r.user_id,
+        content: r.content,
+        type: r.type || 'general',
+        created_at: r.created_at || new Date().toISOString(),
+        user: {
+          display_name: displayName,
+          avatar_url: avatarUrl,
+        },
+      }
+    })
   } catch (err) {
     console.warn('[Supabase] fetchAnnouncementsFromSupabase exception:', err)
     return []

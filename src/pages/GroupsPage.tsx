@@ -51,7 +51,9 @@ export function GroupsPage() {
   const setActiveGroup = useAppStore(state => state.setActiveGroup)
   const announcements = useAppStore(state => state.announcements)
   const hasUnreadCircleActivity = useAppStore(state => state.hasUnreadCircleActivity)
+  const lastReadAnnouncementAt = useAppStore(state => state.lastReadAnnouncementAt)
   const markCircleActivityRead = useAppStore(state => state.markCircleActivityRead)
+  const setHasUnreadCircleActivity = useAppStore(state => state.setHasUnreadCircleActivity)
   const createGroup = useAppStore(state => state.createGroup)
   const joinGroupWithCode = useAppStore(state => state.joinGroupWithCode)
   const joinGroup = useAppStore(state => state.joinGroup)
@@ -60,10 +62,12 @@ export function GroupsPage() {
   const leaveGroup = useAppStore(state => state.leaveGroup)
   const kickMember = useAppStore(state => state.kickMember)
 
-  // Mark circle activity as read when visiting groups
+  // Clear unread circle activity only when actually viewing the Activity tab
   useEffect(() => {
-    markCircleActivityRead()
-  }, [markCircleActivityRead])
+    if (activeTab === 'activity') {
+      markCircleActivityRead()
+    }
+  }, [activeTab, remoteAnnouncements.length, markCircleActivityRead])
 
   const isCircleAdmin = (g?: Group) => {
     if (!g) return false
@@ -101,6 +105,14 @@ export function GroupsPage() {
         ])
         setRemoteMembers(members)
         setRemoteAnnouncements(anns)
+        const newestAt = anns[0]?.created_at
+        if (
+          activeTab !== 'activity' &&
+          newestAt &&
+          (!lastReadAnnouncementAt || new Date(newestAt).getTime() > new Date(lastReadAnnouncementAt).getTime())
+        ) {
+          setHasUnreadCircleActivity(true)
+        }
       }
 
       // 3. Fetch public circles for discover tab
@@ -110,17 +122,21 @@ export function GroupsPage() {
     } finally {
       setIsRefreshing(false)
     }
-  }, [user.id, user.email, activeGroupId, activeGroup?.id, setGroups])
+  }, [user.id, user.email, activeGroupId, activeGroup?.id, activeTab, lastReadAnnouncementAt, setGroups, setHasUnreadCircleActivity])
 
   // Initial load on mount
   useEffect(() => {
     refreshGroupsAndMembers()
   }, [])
 
-  // Auto-refresh when active circle changes
+  // Auto-refresh when active circle changes (clear stale announcements first)
   useEffect(() => {
-    if (!activeGroup?.id) return
+    if (!activeGroup?.id) {
+      setRemoteAnnouncements([])
+      return
+    }
     let isMounted = true
+    setRemoteAnnouncements([])
     fetchGroupMembersFromSupabase(activeGroup.id).then(m => {
       if (isMounted) setRemoteMembers(m)
     }).catch(() => {})
@@ -193,15 +209,20 @@ export function GroupsPage() {
       .map((entry, idx) => ({ ...entry, rank: idx + 1 }))
   }, [activeGroup, remoteMembers, user, stats, lbFilter, isUserAdmin])
 
-  // Unified announcements (Supabase + local)
+  // Unified announcements strictly scoped to active circle (Supabase + local)
   const allAnnouncements = useMemo(() => {
+    if (!activeGroup?.id) return []
     const map = new Map<string, Announcement>()
-    remoteAnnouncements.forEach(a => map.set(a.id, a))
-    announcements.forEach(a => map.set(a.id, a))
+    remoteAnnouncements
+      .filter(a => a.group_id === activeGroup.id)
+      .forEach(a => map.set(a.id, a))
+    announcements
+      .filter(a => a.group_id === activeGroup.id)
+      .forEach(a => map.set(a.id, a))
     return Array.from(map.values()).sort(
       (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     )
-  }, [remoteAnnouncements, announcements])
+  }, [activeGroup?.id, remoteAnnouncements, announcements])
 
   // Filter members for the Members tab
   const displayedMembers = useMemo(() => {

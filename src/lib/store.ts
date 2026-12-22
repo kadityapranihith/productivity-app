@@ -129,6 +129,7 @@ interface AppState {
   announcements: Announcement[]
   hasUnreadCircleActivity: boolean
   lastReadAnnouncementCount: number
+  lastReadAnnouncementAt: string | null
 
   // Tasks & completions
   tasks: Task[]
@@ -198,6 +199,7 @@ interface AppState {
   joinGroup: (group: Group) => void
   addAnnouncement: (content: string, type?: Announcement['type']) => void
   markCircleActivityRead: () => void
+  setHasUnreadCircleActivity: (hasUnread: boolean) => void
   deleteGroup: (groupId: string) => void
   leaveGroup: (groupId: string) => void
   kickMember: (groupId: string, userId: string) => void
@@ -248,11 +250,16 @@ async function resolveAccountWithCloud(
   const cloudGroups = (cloud?.groups || []).filter(g => !isFakeGroup(g))
   const activeGroupId = cloudGroups[0]?.id || ''
 
-  // Fetch announcements for active group if any
+  // Fetch announcements for ALL circles the user belongs to
   let announcements: Announcement[] = []
-  if (activeGroupId) {
+  if (cloudGroups.length > 0) {
     try {
-      announcements = await fetchAnnouncementsFromSupabase(activeGroupId)
+      const lists = await Promise.all(
+        cloudGroups.map(g => fetchAnnouncementsFromSupabase(g.id).catch(() => []))
+      )
+      announcements = lists
+        .flat()
+        .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
     } catch {}
   }
 
@@ -286,6 +293,7 @@ export const useAppStore = create<AppState>()(
       announcements: [],
       hasUnreadCircleActivity: false,
       lastReadAnnouncementCount: 0,
+      lastReadAnnouncementAt: null,
       tasks: [],
       completions: [],
       additionalTasks: [],
@@ -403,9 +411,16 @@ export const useAppStore = create<AppState>()(
           ? state.activeGroupId
           : account.activeGroupId
 
+        const latestAnnAt = account.announcements[0]?.created_at
+        const hasUnread = Boolean(
+          latestAnnAt &&
+          (!state.lastReadAnnouncementAt || new Date(latestAnnAt).getTime() > new Date(state.lastReadAnnouncementAt).getTime())
+        )
+
         set({
           ...account,
           activeGroupId: preservedGroupId,
+          hasUnreadCircleActivity: hasUnread || state.hasUnreadCircleActivity,
           isAuthenticated: true,
         })
       },
@@ -530,6 +545,7 @@ export const useAppStore = create<AppState>()(
           activeGroupId: '',
           leaderboard: [],
           announcements: [],
+          hasUnreadCircleActivity: false,
           notifications: [],
           viewingFriendId: null,
           inspectingBadge: null,
@@ -793,6 +809,7 @@ export const useAppStore = create<AppState>()(
           leaderboard: updatedLeaderboard,
           userAchievements: updatedAchievements,
           announcements: updatedAnnouncements,
+          hasUnreadCircleActivity: announcementsToBroadcast.length > 0 ? true : state.hasUnreadCircleActivity,
           notifications: updatedNotifications,
           stats: newStats,
         })
@@ -1096,11 +1113,17 @@ export const useAppStore = create<AppState>()(
       },
 
       markCircleActivityRead: () => {
-        set(state => ({
-          hasUnreadCircleActivity: false,
-          lastReadAnnouncementCount: state.announcements.length,
-        }))
+        set(state => {
+          const newest = state.announcements[0]?.created_at || new Date().toISOString()
+          return {
+            hasUnreadCircleActivity: false,
+            lastReadAnnouncementCount: state.announcements.length,
+            lastReadAnnouncementAt: newest,
+          }
+        })
       },
+
+      setHasUnreadCircleActivity: (hasUnread) => set({ hasUnreadCircleActivity: hasUnread }),
 
       joinGroup: (group) => {
         const user = get().user
@@ -1258,6 +1281,7 @@ export const useAppStore = create<AppState>()(
         },
         activeGroupId: state.activeGroupId,
         lastReadAnnouncementCount: state.lastReadAnnouncementCount,
+        lastReadAnnouncementAt: state.lastReadAnnouncementAt,
       }),
       onRehydrateStorage: () => (state) => {
         // Strip any lingering fake groups from the persisted Zustand state
