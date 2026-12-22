@@ -146,19 +146,6 @@ export function GroupsPage() {
     return () => { isMounted = false }
   }, [activeGroup?.id])
 
-  // Live polling every 12 seconds and on window focus so member joins show immediately
-  useEffect(() => {
-    const handleFocus = () => { refreshGroupsAndMembers() }
-    window.addEventListener('focus', handleFocus)
-    const interval = setInterval(() => {
-      refreshGroupsAndMembers()
-    }, 12000)
-    return () => {
-      window.removeEventListener('focus', handleFocus)
-      clearInterval(interval)
-    }
-  }, [refreshGroupsAndMembers])
-
   // Guaranteed complete and accurate leaderboard list for active circle
   const effectiveLeaderboard = useMemo(() => {
     if (!activeGroup) return []

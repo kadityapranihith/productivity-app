@@ -507,19 +507,14 @@ export async function fetchGroupMembersFromSupabase(groupId: string): Promise<Gr
 
     const userIds = members.map(m => m.user_id)
 
-    // Fetch user profiles, emails, and non-private activity counts in parallel
-    const [
-      { data: profiles },
-      { data: usersData },
-      { data: tasksData },
-      { data: compData },
-      { data: addData },
-    ] = await Promise.all([
-      supabase.from('user_profiles').select('*').in('user_id', userIds),
+    // Fetch only lightweight profile summary stats + email fallbacks (raw completions are
+    // fetched on demand when opening a member's profile modal to save Supabase egress).
+    const [{ data: profiles }, { data: usersData }] = await Promise.all([
+      supabase
+        .from('user_profiles')
+        .select('user_id, display_name, avatar_url, points, streak, active_days')
+        .in('user_id', userIds),
       supabase.from('users').select('id, email').in('id', userIds),
-      supabase.from('tasks').select('user_id').in('user_id', userIds).eq('is_active', true),
-      supabase.from('task_completions').select('user_id, date, status, points_awarded').in('user_id', userIds),
-      supabase.from('additional_tasks').select('user_id, date, points, completed').in('user_id', userIds).eq('completed', true),
     ])
 
     const profileMap = new Map<string, any>()
@@ -532,50 +527,20 @@ export async function fetchGroupMembersFromSupabase(groupId: string): Promise<Gr
       usersData.forEach(u => userEmailMap.set(u.id, u.email))
     }
 
-    const taskCountMap = new Map<string, number>()
-    if (Array.isArray(tasksData)) {
-      tasksData.forEach(t => taskCountMap.set(t.user_id, (taskCountMap.get(t.user_id) || 0) + 1))
-    }
-
-    const compMap = new Map<string, ActivityCompletionRow[]>()
-    if (Array.isArray(compData)) {
-      compData.forEach(c => {
-        const arr = compMap.get(c.user_id) || []
-        arr.push(c)
-        compMap.set(c.user_id, arr)
-      })
-    }
-
-    const addMap = new Map<string, ActivityAdditionalRow[]>()
-    if (Array.isArray(addData)) {
-      addData.forEach(a => {
-        const arr = addMap.get(a.user_id) || []
-        arr.push(a)
-        addMap.set(a.user_id, arr)
-      })
-    }
-
     return members.map((m, idx) => {
       const prof = profileMap.get(m.user_id)
       const email = userEmailMap.get(m.user_id) || ''
       const name = prof?.display_name || (email ? email.split('@')[0] : 'Circle Member')
       const avatar = prof?.avatar_url || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`
 
-      const { stats: computed } = computeUserActivitySummary(
-        taskCountMap.get(m.user_id) || 0,
-        compMap.get(m.user_id) || [],
-        addMap.get(m.user_id) || []
-      )
-
-      const hasComputedActivity = computed.total_points > 0 || computed.active_days_this_year > 0
       return {
         user_id: m.user_id,
         display_name: name,
         avatar_url: avatar,
-        points: hasComputedActivity ? computed.total_points : (prof?.points ?? 0),
+        points: Number(prof?.points ?? 0),
         rank: idx + 1,
-        streak: hasComputedActivity ? computed.current_streak : (prof?.streak ?? 0),
-        active_days: hasComputedActivity ? computed.active_days_this_year : (prof?.active_days ?? 0),
+        streak: Number(prof?.streak ?? 0),
+        active_days: Number(prof?.active_days ?? 0),
       }
     })
   } catch (err) {
